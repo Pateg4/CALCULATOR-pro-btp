@@ -1,0 +1,2758 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Calculator Pro BTP</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0f1318;--card:#181d24;--deep:#0d1117;
+  --border:#2a3340;--b2:#374555;
+  --gold:#f0a500;--blue:#38bdf8;--green:#34d399;
+  --purple:#a78bfa;--text:#e2eaf4;
+  --muted:#8fa6b2;--dim:#4a6070;--grey:#6b7a8d;
+  --g2:#3d4a5c;--g3:#232c38;--red:#e05555;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;min-height:100vh;}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px;}
+select option{background:var(--deep);color:var(--text);}
+.hidden{display:none!important;}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;}
+.lcard{width:100%;max-width:420px;background:var(--card);border-radius:16px;border:1px solid var(--border);padding:32px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.6);}
+.lcard-icon{font-size:42px;margin-bottom:10px;}
+.lcard-title{font-size:20px;font-weight:800;color:var(--text);margin-bottom:4px;}
+.lcard-sub{font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:18px;}
+.lcard-desc{font-size:12px;color:var(--muted);margin-bottom:22px;line-height:1.6;}
+.btn-login{width:100%;padding:13px;background:var(--gold);border:none;border-radius:10px;color:#0f1318;font-size:14px;font-weight:800;cursor:pointer;font-family:'Sora',sans-serif;margin-bottom:10px;}
+.btn-signup{width:100%;padding:13px;background:transparent;border:1.5px solid var(--border);border-radius:10px;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;}
+.lcard-contact{font-size:11px;color:var(--dim);margin-top:18px;line-height:1.8;}
+
+/* USER BAR */
+#user-bar{position:fixed;top:10px;right:10px;z-index:998;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 12px;}
+.uname{font-size:11px;color:var(--muted);}
+.btn-logout{background:rgba(224,85,85,0.1);border:1px solid rgba(224,85,85,0.3);color:var(--red);border-radius:5px;padding:3px 8px;cursor:pointer;font-size:10px;font-family:'Sora',sans-serif;}
+
+/* FLASH */
+#flash{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9997;background:var(--green);color:#0a0e14;padding:8px 18px;border-radius:8px;font-weight:700;font-size:12px;box-shadow:0 4px 20px rgba(0,0,0,0.5);white-space:nowrap;}
+
+/* BANNER */
+.banner{width:100%;background:linear-gradient(135deg,#181d24,#0f1318 50%,#1a2030);border-bottom:1px solid var(--border);padding:20px 20px 14px;text-align:center;}
+.banner-top{font-size:9px;letter-spacing:4px;color:var(--grey);font-weight:600;text-transform:uppercase;margin-bottom:5px;}
+.banner-title{font-size:22px;font-weight:800;color:var(--text);}
+.banner-title span{color:var(--gold);}
+.banner-sub{font-size:11px;color:var(--grey);margin-top:4px;}
+.banner-line{width:40px;height:2px;background:var(--gold);margin:8px auto 0;border-radius:2px;}
+
+/* WRAPPER */
+.app-wrap{width:100%;max-width:900px;margin:0 auto;padding:18px 13px 60px;}
+
+/* PROJETS */
+.proj-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:16px;}
+.proj-box-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;}
+.proj-box-title{font-size:9px;letter-spacing:2px;color:var(--purple);font-weight:700;text-transform:uppercase;}
+.save-ind{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--green);opacity:0;transition:opacity 0.3s;}
+.save-ind.show{opacity:1;}
+.save-dot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+.btn-new-proj{padding:6px 12px;border-radius:6px;border:1px solid var(--green);background:rgba(52,211,153,0.1);color:var(--green);font-size:11px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif;}
+.proj-list{display:flex;flex-direction:column;gap:5px;max-height:190px;overflow-y:auto;}
+.proj-item{display:flex;align-items:center;gap:8px;padding:9px 11px;background:var(--deep);border-radius:7px;border:1px solid var(--border);cursor:pointer;}
+.proj-item.active{border-color:var(--gold);background:rgba(240,165,0,0.05);}
+.proj-info{flex:1;min-width:0;}
+.proj-name{font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.proj-meta{font-size:10px;color:var(--grey);margin-top:1px;}
+.proj-badge{font-size:9px;padding:2px 6px;border-radius:8px;background:rgba(240,165,0,0.1);color:var(--gold);font-weight:700;}
+.btn-del-proj{background:transparent;border:none;color:var(--b2);cursor:pointer;font-size:13px;padding:2px 4px;}
+
+/* TABS */
+.tab-nav{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-bottom:13px;}
+.tab-btn{padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--g3);color:var(--grey);font-weight:500;font-size:11px;font-family:'Sora',sans-serif;cursor:pointer;}
+.tab-btn.active{border-color:var(--gold);background:rgba(240,165,0,0.1);color:var(--gold);font-weight:700;}
+.tab-sep{width:1px;height:24px;background:var(--b2);align-self:center;margin:0 2px;}
+
+/* CARD */
+.card{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:16px 14px;box-shadow:0 4px 24px rgba(0,0,0,0.3);margin-bottom:16px;}
+.card-lbl{font-size:9px;letter-spacing:2px;color:var(--gold);font-weight:700;text-transform:uppercase;margin-bottom:11px;display:flex;align-items:center;gap:8px;}
+.card-lbl::after{content:'';flex:1;height:1px;background:var(--border);}
+.proj-bar{display:flex;align-items:center;gap:8px;padding:7px 10px;background:rgba(240,165,0,0.05);border:1px solid rgba(240,165,0,0.2);border-radius:7px;margin-bottom:11px;}
+.proj-bar-lbl{font-size:9px;color:var(--grey);text-transform:uppercase;letter-spacing:1px;}
+.proj-bar-name{font-size:12px;font-weight:700;color:var(--gold);flex:1;}
+
+/* SECTIONS */
+.csec{display:none;}.csec.active{display:block;}
+
+/* CHAMPS */
+.field{margin-bottom:7px;}
+.field label{display:block;font-size:10px;font-weight:700;letter-spacing:0.8px;color:var(--muted);margin-bottom:3px;text-transform:uppercase;}
+.unit{color:var(--gold);font-weight:400;}
+.unit.g{color:var(--green);}
+.field input,.field select{width:100%;padding:8px 10px;background:var(--deep);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px;font-family:'Sora',sans-serif;outline:none;}
+.field input:focus,.field select:focus{border-color:var(--gold);}
+.field select{cursor:pointer;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;}
+
+/* TYPE BLOCK */
+.sec-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.sec-lbl{font-size:9px;letter-spacing:2px;color:var(--gold);font-weight:700;text-transform:uppercase;background:rgba(240,165,0,0.08);padding:3px 7px;border-radius:4px;}
+.btn-rm{background:rgba(224,85,85,0.08);border:1px solid rgba(224,85,85,0.2);color:var(--red);border-radius:5px;padding:3px 8px;cursor:pointer;font-size:10px;font-family:'Sora',sans-serif;}
+.tog-grp{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap;}
+.tog{padding:5px 10px;border-radius:6px;border:1px solid var(--b2);background:var(--g3);color:var(--grey);font-weight:500;font-size:11px;font-family:'Sora',sans-serif;cursor:pointer;}
+.tog.active{border-color:var(--gold);background:rgba(240,165,0,0.1);color:var(--gold);font-weight:700;}
+.divider{height:1px;background:var(--border);margin:10px 0;}
+
+/* RESULTATS */
+.results{margin-top:8px;}
+.rrow{display:flex;justify-content:space-between;align-items:center;padding:7px 11px;background:var(--deep);border-radius:6px;margin-bottom:5px;border-left:3px solid var(--b2);}
+.rrow .rl{color:var(--muted);font-size:11px;font-weight:600;}
+.rrow .rv{font-family:'DM Mono',monospace;font-size:13px;font-weight:800;color:var(--text);}
+.rrow .ru{font-size:10px;margin-left:3px;}
+.rg{border-left-color:var(--gold);}.rg .ru{color:var(--gold);}
+.rb{border-left-color:var(--blue);}.rb .ru{color:var(--blue);}
+.rgr{border-left-color:var(--g2);}.rgr .ru{color:var(--grey);}
+.rgreen{border-left-color:var(--green);}.rgreen .ru{color:var(--green);}
+
+/* BOUTONS */
+.btn-add{width:100%;padding:8px;border:1px dashed var(--b2);border-radius:6px;background:transparent;color:var(--grey);cursor:pointer;font-size:11px;font-family:'Sora',sans-serif;margin-top:8px;}
+.total-box{background:var(--deep);border-radius:8px;padding:10px 12px;margin-top:10px;border:1px solid var(--g2);}
+.total-box-t{font-size:9px;letter-spacing:2px;color:var(--blue);font-weight:700;text-transform:uppercase;margin-bottom:7px;}
+
+/* PANEL AJOUTER */
+.apanel{margin-top:10px;background:var(--deep);border:1px solid var(--b2);border-radius:8px;padding:12px;}
+.apanel-t{font-size:9px;letter-spacing:2px;font-weight:700;text-transform:uppercase;margin-bottom:8px;color:var(--green);}
+.btn-aj{width:100%;padding:9px;background:rgba(52,211,153,0.1);border:1px solid var(--green);border-radius:7px;color:var(--green);font-weight:700;cursor:pointer;font-size:12px;font-family:'Sora',sans-serif;margin-top:6px;}
+
+/* MURS TABLE */
+.mwrap{overflow-x:auto;}
+.mtbl{width:100%;border-collapse:collapse;table-layout:fixed;}
+.mtbl th{color:var(--muted);font-size:9px;font-weight:700;text-transform:uppercase;padding:0 3px 6px;text-align:center;}
+.mtbl th.l{text-align:left;}
+.mtbl td{padding:3px;}
+.mtbl input{width:100%;padding:6px;background:var(--deep);border:1px solid var(--border);border-radius:5px;color:var(--text);font-size:12px;font-family:'Sora',sans-serif;outline:none;text-align:center;}
+.mtbl input:focus{border-color:var(--gold);}
+.mnette{font-family:'DM Mono',monospace;font-size:12px;font-weight:700;color:var(--text);display:block;text-align:center;padding:6px 3px;}
+.btn-delmur{background:transparent;border:none;color:var(--b2);cursor:pointer;font-size:13px;display:block;margin:auto;}
+
+/* INFOS PROJET */
+.pinfo{background:var(--deep);border:1px solid var(--b2);border-radius:9px;padding:12px;margin-bottom:13px;}
+.pinfo-t{font-size:9px;letter-spacing:2px;color:var(--purple);font-weight:700;text-transform:uppercase;margin-bottom:9px;}
+
+/* DEVIS */
+.dv-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;flex-wrap:wrap;gap:8px;}
+.dv-cnt{font-size:11px;color:var(--grey);}
+.dv-badge{background:var(--gold);color:#0a0e14;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:800;}
+.btn-print{padding:7px 12px;border-radius:6px;border:1px solid var(--blue);background:rgba(56,189,248,0.08);color:var(--blue);font-size:11px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif;}
+.dtabs{display:flex;gap:5px;margin-bottom:13px;border-bottom:1px solid var(--border);padding-bottom:8px;}
+.dtab{padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:var(--g3);color:var(--grey);font-weight:500;font-size:11px;font-family:'Sora',sans-serif;cursor:pointer;}
+.dtab.bl.active{border-color:var(--blue);background:rgba(56,189,248,0.08);color:var(--blue);font-weight:700;}
+.dtab.gr.active{border-color:var(--green);background:rgba(52,211,153,0.08);color:var(--green);font-weight:700;}
+.dtab.pu.active{border-color:var(--purple);background:rgba(167,139,250,0.08);color:var(--purple);font-weight:700;}
+.dsec{display:none;}.dsec.active{display:block;}
+.dv-empty{text-align:center;padding:26px;color:var(--grey);font-size:12px;line-height:1.8;}
+.grp-t{font-size:9px;letter-spacing:2px;font-weight:700;text-transform:uppercase;padding:6px 10px;border-radius:5px;margin-bottom:8px;}
+.grp-ba{background:rgba(240,165,0,0.08);color:var(--gold);border:1px solid rgba(240,165,0,0.2);}
+.grp-au{background:rgba(56,189,248,0.06);color:var(--blue);border:1px solid rgba(56,189,248,0.15);}
+.twrap{overflow-x:auto;margin-bottom:11px;}
+.dtbl{width:100%;border-collapse:collapse;min-width:340px;}
+.dtbl th{color:var(--grey);font-size:9px;font-weight:700;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid var(--border);text-align:right;}
+.dtbl th.l{text-align:left;}
+.dtbl tbody tr{border-bottom:1px solid rgba(42,51,64,0.5);}
+.dtbl tbody tr:nth-child(even){background:rgba(13,17,23,0.4);}
+.dtbl td{padding:8px;font-size:12px;text-align:right;}
+.dtbl td.l{text-align:left;}
+.cbg{display:inline-block;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700;}
+.cbg.go{background:rgba(240,165,0,0.1);color:var(--gold);}
+.cbg.ge{background:rgba(52,211,153,0.1);color:var(--green);}
+.dtbl tfoot td{padding:8px;font-family:'DM Mono',monospace;font-weight:800;font-size:12px;}
+.tfoot-g{border-top:2px solid var(--gold);}.tfoot-g td{color:var(--gold);}
+.tfoot-gr{border-top:2px solid var(--green);}.tfoot-gr td{color:var(--green);}
+.pu-inp{width:95px;padding:5px 6px;background:var(--deep);border:1px solid var(--border);border-radius:5px;color:var(--text);font-size:11px;font-family:'DM Mono',monospace;text-align:right;outline:none;}
+.desc-inp{width:100%;background:transparent;border:none;color:var(--text);font-size:12px;font-family:'Sora',sans-serif;outline:none;padding:2px;}
+.btn-delrow{background:transparent;border:none;color:var(--b2);cursor:pointer;font-size:12px;}
+.ht-box{background:rgba(52,211,153,0.06);border:1px solid var(--green);border-radius:8px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:10px;}
+.ht-lbl{font-size:11px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:1px;}
+.ht-val{font-family:'DM Mono',monospace;font-size:15px;font-weight:800;color:var(--green);}
+.tva-box{background:var(--deep);border:1px solid var(--b2);border-radius:8px;padding:12px;margin-top:10px;}
+.tva-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.tva-chk{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:var(--muted);font-weight:600;}
+.tva-chk input{width:15px;height:15px;cursor:pointer;accent-color:var(--green);}
+.tva-ti{flex:1;min-width:130px;background:var(--card);border-radius:7px;padding:8px 11px;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--grey);font-weight:600;}
+.tva-ti.ttc{background:rgba(52,211,153,0.06);border-color:var(--green);color:var(--green);font-weight:700;}
+.tva-mv{font-family:'DM Mono',monospace;font-size:12px;font-weight:700;color:var(--text);}
+.tva-ti.ttc .tva-mv{color:var(--green);font-weight:800;}
+.dsr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:11px;padding:6px 9px;background:rgba(255,255,255,0.03);border-radius:6px;}
+.dsr .dsr-l{color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;padding-top:1px;}
+.dsr .dsr-v{font-family:'DM Mono',monospace;font-weight:800;color:var(--green);flex:1;}
+.tact{display:flex;justify-content:flex-end;margin-top:8px;}
+.btn-clr{padding:6px 12px;border-radius:6px;border:1px solid rgba(224,85,85,0.25);background:rgba(224,85,85,0.06);color:var(--red);cursor:pointer;font-size:11px;font-family:'Sora',sans-serif;font-weight:600;}
+
+/* FOOTER */
+.footer{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;}
+.footer-txt{font-size:11px;color:var(--grey);}
+.footer-txt strong{color:var(--text);display:block;font-size:13px;margin-bottom:2px;}
+.cnums{display:flex;gap:8px;flex-wrap:wrap;}
+.cnum{display:flex;flex-direction:column;background:var(--deep);border:1px solid var(--b2);border-radius:7px;padding:7px 12px;}
+.cnum .cnl{font-size:9px;color:var(--grey);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;}
+.cnum .cnv{font-size:13px;font-weight:800;color:var(--gold);font-family:'DM Mono',monospace;}
+.cnum a{text-decoration:none;color:inherit;}
+.fnote{color:var(--b2);font-size:10px;letter-spacing:1px;text-align:center;margin-bottom:10px;}
+
+/* PRINT */
+.phdr{display:none;padding-bottom:14px;margin-bottom:14px;border-bottom:2px solid #222;}
+.phdr h2{font-size:18px;color:#000;font-weight:800;margin-bottom:4px;}
+.phdr p{font-size:11px;color:#555;margin-bottom:2px;}
+.pmeta{display:flex;gap:24px;margin-top:8px;font-size:11px;color:#333;flex-wrap:wrap;}
+@media print{
+  .banner,.tab-nav,.proj-box,.calc-card,.footer,.fnote,.dv-hdr,.dtabs,
+  .btn-clr,.tact,#user-bar,#flash,.pinfo{display:none!important;}
+  body{background:#fff!important;color:#000!important;}
+  .card{border:none!important;box-shadow:none!important;background:#fff!important;padding:0!important;}
+  .dsec{display:none!important;}.dsec.active{display:block!important;}
+  .phdr{display:block!important;}
+  .grp-t{background:#333!important;color:#fff!important;border:none!important;}
+  .dtbl th{background:#444!important;color:#fff!important;border:1px solid #444!important;}
+  .dtbl td{color:#000!important;border:1px solid #ccc!important;background:#fff!important;}
+  .dtbl tbody tr:nth-child(even) td{background:#f5f5f5!important;}
+  .tfoot-g td,.tfoot-gr td{background:#222!important;color:#fff!important;border:1px solid #222!important;}
+  .cbg{background:#eee!important;color:#000!important;border:1px solid #999!important;}
+  .pu-inp{border:1px solid #999!important;background:#fff!important;color:#000!important;}
+  .ht-box,.tva-box{background:#f0f0f0!important;border:1px solid #ccc!important;}
+  .ht-lbl,.ht-val{color:#000!important;}
+  .tva-ti{background:#fff!important;border:1px solid #ccc!important;color:#000!important;}
+  .tva-mv{color:#000!important;}
+  .tva-ti.ttc{background:#222!important;color:#fff!important;}
+  .tva-ti.ttc .tva-mv{color:#fff!important;}
+  @page{margin:14mm 12mm;size:A4 portrait;}
+}
+@media(max-width:500px){
+  .g2{grid-template-columns:1fr;}
+  .g3{grid-template-columns:1fr 1fr;}
+  .dtabs{flex-wrap:wrap;}
+  .banner-title{font-size:18px;}
+}
+
+/* TYPE BLOCK (accordion pliable) */
+.type-block{border:1px solid var(--border);border-radius:10px;margin-bottom:9px;overflow:hidden;background:rgba(255,255,255,0.012);}
+.block-header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;background:var(--deep);user-select:none;}
+.block-header:hover{background:#141a21;}
+.block-header-left{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
+.block-num{font-size:9px;letter-spacing:1.5px;color:var(--gold);font-weight:800;text-transform:uppercase;}
+.block-summary{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.block-summary .hi{color:var(--green);font-weight:700;}
+.block-toggle{color:var(--grey);font-size:11px;transition:transform .2s ease;display:inline-block;flex-shrink:0;}
+.block-header.open .block-toggle{transform:rotate(180deg);color:var(--gold);}
+.block-body{display:none;padding:12px;}
+.block-body.open{display:block;}
+.type-grid{display:block;}
+.type-results-col{margin-top:12px;}
+
+/* SIDEBAR / DESKTOP CAD-LIKE LAYOUT */
+@media(min-width:900px){
+  .app-wrap{max-width:1180px;display:grid;grid-template-columns:220px 1fr;grid-template-areas:"proj proj" "nav card" "devis devis" "footer footer" "fnote fnote";gap:16px 18px;align-items:start;}
+  .proj-box{grid-area:proj;}
+  .tab-nav{grid-area:nav;flex-direction:column;align-items:stretch;flex-wrap:nowrap;position:sticky;top:12px;gap:3px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;}
+  .tab-nav .tab-btn{text-align:left;padding:8px 10px;width:100%;}
+  .tab-nav .tab-sep{width:100%;height:1px;margin:4px 0;}
+  .calc-card{grid-area:card;margin-bottom:0;}
+  .devis-card{grid-area:devis;}
+  .footer{grid-area:footer;}
+  .fnote{grid-area:fnote;}
+  .type-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:18px;align-items:start;}
+  .type-results-col{margin-top:0;position:sticky;top:70px;}
+}
+</style>
+</head>
+<body>
+
+<!-- FLASH -->
+<div id="flash" class="hidden">&#10003; Ajoute au devis !</div>
+
+<!-- MODAL DEVIS -->
+<div id="devis-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-title">&#8505; Element deja present</div>
+    <div class="modal-desc">Cette designation existe deja dans le devis.</div>
+    <div class="modal-item" id="modal-item-name">--</div>
+    <div class="modal-btns">
+      <button class="modal-btn add" id="modal-btn-add">+ Ajouter a la quantite existante</button>
+      <button class="modal-btn repl" id="modal-btn-replace">&#8634; Remplacer la quantite</button>
+      <button class="modal-btn canc" id="modal-btn-cancel">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="main-app">
+
+  <div class="banner">
+    <div class="banner-top">PATEG - Genie Civil Togo</div>
+    <div class="banner-title">Calculator Pro <span>BTP</span></div>
+    <div class="banner-sub">Surface - Volume - Coffrage - Devis</div>
+    <div class="banner-line"></div>
+  </div>
+
+  <div class="app-wrap">
+
+    <!-- PROJETS -->
+    <div class="proj-box">
+      <div class="proj-box-hdr">
+        <div>
+          <div class="proj-box-title">&#128193; Mes projets</div>
+          <div class="save-ind" id="save-ind"><div class="save-dot"></div><span>Sauvegarde</span></div>
+        </div>
+        <button class="btn-new-proj" id="btn-new-proj">+ Nouveau projet</button>
+      </div>
+      <div class="proj-list" id="proj-list">
+        <div style="text-align:center;padding:14px;color:var(--grey);font-size:11px;">Aucun projet. Saisissez des donnees.</div>
+      </div>
+    </div>
+
+    <!-- ONGLETS -->
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="poteaux">Poteaux</button>
+      <button class="tab-btn" data-tab="poutres">Poutres</button>
+      <button class="tab-btn" data-tab="dalles">Dalles</button>
+      <button class="tab-btn" data-tab="fondations">Fondations</button>
+      <button class="tab-btn" data-tab="escaliers">Escaliers</button>
+      <div class="tab-sep"></div>
+      <button class="tab-btn" data-tab="murs">Murs</button>
+      <button class="tab-btn" data-tab="revetement">Revetement</button>
+      <button class="tab-btn" data-tab="toiture">Toiture</button>
+      <button class="tab-btn" data-tab="peinture">Peinture</button>
+      <button class="tab-btn" data-tab="menuiserie">Menuiserie</button>
+      <button class="tab-btn" data-tab="plomberie">Plomberie</button>
+      <button class="tab-btn" data-tab="electricite">Electricite</button>
+    </div>
+
+    <!-- CARD CALC -->
+    <div class="card calc-card">
+      <div class="proj-bar">
+        <span class="proj-bar-lbl">Projet :</span>
+        <span class="proj-bar-name" id="proj-bar-name">Nouveau projet</span>
+      </div>
+      <div class="card-lbl" id="calc-title">Poteaux</div>
+
+      <div class="csec active" id="sec-poteaux">
+        <div id="poteaux-list"></div>
+        <button class="btn-add" id="btn-add-poteau">+ Ajouter un type de poteau</button>
+        <div class="total-box hidden" id="poteaux-total"></div>
+      </div>
+      <div class="csec" id="sec-poutres">
+        <div id="poutres-list"></div>
+        <button class="btn-add" id="btn-add-poutre">+ Ajouter un type de poutre</button>
+        <div class="total-box hidden" id="poutres-total"></div>
+      </div>
+      <div class="csec" id="sec-dalles">
+        <div id="dalles-list"></div>
+        <button class="btn-add" id="btn-add-dalle">+ Ajouter un type de dalle</button>
+        <div class="total-box hidden" id="dalles-total"></div>
+      </div>
+      <div class="csec" id="sec-fondations">
+        <div id="fondations-list"></div>
+        <button class="btn-add" id="btn-add-fond">+ Ajouter un type de fondation</button>
+        <div class="total-box hidden" id="fondations-total"></div>
+      </div>
+      <div class="csec" id="sec-escaliers">
+        <div id="escaliers-list"></div>
+        <button class="btn-add" id="btn-add-escalier">+ Ajouter un type d escalier</button>
+        <div class="total-box hidden" id="escaliers-total"></div>
+      </div>
+
+      <div class="csec" id="sec-murs">
+        <div class="tog-grp">
+          <button class="tog active" id="mur-btn-brique">Briques</button>
+          <button class="tog" id="mur-btn-beton">Beton banche</button>
+        </div>
+        <div class="g2">
+          <div class="field"><label>Hauteur uniforme <span class="unit">(m)</span></label><input type="number" id="mur-h" placeholder="0"/></div>
+          <div class="field"><label>Epaisseur <span class="unit">(cm)</span></label><input type="number" id="mur-ep" placeholder="0"/></div>
+        </div>
+        <div id="mur-brique-p">
+          <div class="g3">
+            <div class="field"><label>Long. brique <span class="unit">(cm)</span></label><input type="number" id="mur-bl" value="20"/></div>
+            <div class="field"><label>Haut. brique <span class="unit">(cm)</span></label><input type="number" id="mur-bh" value="10"/></div>
+            <div class="field"><label>Joint <span class="unit">(cm)</span></label><input type="number" id="mur-bj" value="1"/></div>
+          </div>
+        </div>
+        <div class="mwrap">
+          <table class="mtbl">
+            <thead><tr><th class="l">Designation</th><th>Long.(m)</th><th>Ouv.(m2)</th><th>S.nette</th><th></th></tr></thead>
+            <tbody id="murs-tbody"></tbody>
+          </table>
+        </div>
+        <button class="btn-add" id="btn-add-mur">+ Ajouter un mur</button>
+        <div class="divider"></div>
+        <div class="results">
+          <div class="rrow rg" id="r-mur-brute"><span class="rl">Surface brute</span><span class="rv">--<span class="ru"> m2</span></span></div>
+          <div class="rrow rg" id="r-mur-nette"><span class="rl">Surface nette</span><span class="rv">--<span class="ru"> m2</span></span></div>
+          <div class="rrow rg" id="r-mur-vol"><span class="rl">Volume beton</span><span class="rv">--<span class="ru"> m3</span></span></div>
+          <div class="rrow rb" id="r-mur-coff"><span class="rl">Coffrage (2 faces)</span><span class="rv">--<span class="ru"> m2</span></span></div>
+          <div class="rrow rg hidden" id="r-mur-brique"><span class="rl">Nb briques (+5%)</span><span class="rv">--<span class="ru"> u</span></span></div>
+          <div class="rrow rgr hidden" id="r-mur-mortier"><span class="rl">Mortier estime</span><span class="rv">--<span class="ru"> m3</span></span></div>
+        </div>
+        <div class="apanel">
+          <div class="apanel-t">+ Ajouter au devis</div>
+          <div class="g2">
+            <div class="field"><label>Designation</label><input type="text" id="mur-desig" placeholder="Ex: Maconnerie brique..."/></div>
+            <div class="field"><label>Unite</label><select id="mur-unite"><option>m2</option><option>u</option><option>m3</option></select></div>
+          </div>
+          <div class="field"><label>Prix unitaire <span class="unit g" id="mur-prix-lbl">(/m2)</span></label><input type="number" id="mur-prix" placeholder="0"/></div>
+          <button class="btn-aj" id="mur-btn-aj">+ Ajouter au devis</button>
+        </div>
+      </div>
+
+      <div class="csec" id="sec-revetement">
+        <div id="revetement-list"></div>
+        <button class="btn-add" id="btn-add-revetement">+ Ajouter un revetement</button>
+        <div class="total-box hidden" id="revetement-total"></div>
+      </div>
+      <div class="csec" id="sec-toiture">
+        <div id="toiture-list"></div>
+        <button class="btn-add" id="btn-add-toiture">+ Ajouter une toiture</button>
+        <div class="total-box hidden" id="toiture-total"></div>
+      </div>
+      <div class="csec" id="sec-peinture">
+        <div id="peinture-list"></div>
+        <button class="btn-add" id="btn-add-peinture">+ Ajouter une zone</button>
+        <div class="total-box hidden" id="peinture-total"></div>
+      </div>
+      <div class="csec" id="sec-menuiserie">
+        <div id="menuiserie-list"></div>
+        <button class="btn-add" id="btn-add-menuiserie">+ Ajouter un element</button>
+      </div>
+      <div class="csec" id="sec-plomberie">
+        <div id="plomberie-list"></div>
+        <button class="btn-add" id="btn-add-plomberie">+ Ajouter un element</button>
+      </div>
+      <div class="csec" id="sec-electricite">
+        <div id="electricite-list"></div>
+        <button class="btn-add" id="btn-add-electricite">+ Ajouter un element</button>
+      </div>
+    </div>
+
+    <!-- DEVIS -->
+    <div class="card devis-card">
+      <div class="pinfo">
+        <div class="pinfo-t">Informations du projet</div>
+        <div class="g2">
+          <div class="field"><label>Nom du projet</label><input type="text" id="proj-nom" placeholder="Ex: Construction Villa Lome..."/></div>
+          <div class="field"><label>Client</label><input type="text" id="proj-client" placeholder="Nom du client..."/></div>
+          <div class="field"><label>Lieu</label><input type="text" id="proj-lieu" placeholder="Lieu du chantier..."/></div>
+          <div class="field"><label>Date</label><input type="date" id="proj-date"/></div>
+        </div>
+      </div>
+      <div class="dv-hdr">
+        <div>
+          <div class="card-lbl">Tableaux de devis</div>
+          <div class="dv-cnt" id="dv-cnt">0 ligne</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="dv-badge hidden" id="dv-badge">0</div>
+          <button class="btn-print" id="btn-print">Imprimer</button>
+        </div>
+      </div>
+      <div class="phdr" id="phdr"></div>
+      <div class="dtabs">
+        <button class="dtab bl active" data-d="quantitatif">Devis Quantitatif</button>
+        <button class="dtab gr" data-d="estimatif">Devis Estimatif</button>
+        <button class="dtab pu" data-d="detail">Devis Detaille (Ferraillage)</button>
+      </div>
+
+      <!-- QUANTITATIF -->
+      <div id="d-quantitatif" class="dsec active">
+        <div id="q-empty" class="dv-empty">Aucun element. Utilisez Ajouter au devis.</div>
+        <div id="q-content" class="hidden">
+          <div id="q-grp-ba"><div class="grp-t grp-ba">Beton Arme</div>
+            <div class="twrap"><table class="dtbl">
+              <thead><tr><th class="l">N</th><th class="l">Designation</th><th>Unite</th><th>Quantite</th><th></th></tr></thead>
+              <tbody id="q-tbody-ba"></tbody>
+              <tfoot><tr class="tfoot-g"><td colspan="3" class="l">Sous-total BA</td><td id="q-tot-ba">--</td><td></td></tr></tfoot>
+            </table></div>
+          </div>
+          <div id="q-grp-au" style="margin-top:13px;"><div class="grp-t grp-au">Autres Travaux</div>
+            <div class="twrap"><table class="dtbl">
+              <thead><tr><th class="l">N</th><th class="l">Designation</th><th>Unite</th><th>Quantite</th><th></th></tr></thead>
+              <tbody id="q-tbody-au"></tbody>
+              <tfoot><tr class="tfoot-g"><td colspan="3" class="l">Sous-total Autres</td><td id="q-tot-au">--</td><td></td></tr></tfoot>
+            </table></div>
+          </div>
+          <div class="tact"><button class="btn-clr" id="btn-clr-q">Vider</button></div>
+        </div>
+      </div>
+
+      <!-- ESTIMATIF -->
+      <div id="d-estimatif" class="dsec">
+        <div id="e-empty" class="dv-empty">Aucun element. Ajoutez des elements au devis.</div>
+        <div id="e-content" class="hidden">
+          <div id="e-grp-ba"><div class="grp-t grp-ba">Beton Arme</div>
+            <div class="twrap"><table class="dtbl">
+              <thead><tr><th class="l">N</th><th class="l">Categorie</th><th>Unite</th><th>Quantite</th><th style="text-align:right;">P.U.</th><th style="text-align:right;">Montant</th><th></th></tr></thead>
+              <tbody id="e-tbody-ba"></tbody>
+              <tfoot><tr class="tfoot-g"><td colspan="5" class="l">Sous-total BA</td><td id="e-tot-ba">--</td><td></td></tr></tfoot>
+            </table></div>
+          </div>
+          <div id="e-grp-au" style="margin-top:13px;"><div class="grp-t grp-au">Autres Travaux</div>
+            <div class="twrap"><table class="dtbl">
+              <thead><tr><th class="l">N</th><th class="l">Categorie</th><th>Unite</th><th>Quantite</th><th style="text-align:right;">P.U.</th><th style="text-align:right;">Montant</th><th></th></tr></thead>
+              <tbody id="e-tbody-au"></tbody>
+              <tfoot><tr class="tfoot-g"><td colspan="5" class="l">Sous-total Autres</td><td id="e-tot-au">--</td><td></td></tr></tfoot>
+            </table></div>
+          </div>
+          <div class="ht-box"><span class="ht-lbl">Total General HT</span><span class="ht-val" id="e-ht">--</span></div>
+          <div class="tva-box">
+            <div class="tva-row">
+              <label class="tva-chk"><input type="checkbox" id="tva-chk"> Appliquer une TVA</label>
+              <div class="hidden" id="tva-taux-w" style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:12px;color:var(--muted);">Taux :</span>
+                <input type="number" id="tva-taux" value="18" style="width:65px;padding:6px 8px;background:var(--card);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px;font-family:DM Mono,monospace;outline:none;text-align:center;"/>
+                <span style="font-size:12px;color:var(--muted);">%</span>
+              </div>
+            </div>
+            <div class="hidden" id="tva-results" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <div class="tva-ti"><span id="tva-lbl">TVA 18%</span><span class="tva-mv" id="tva-mt">--</span></div>
+              <div class="tva-ti ttc"><span id="ttc-lbl">TTC (18%)</span><span class="tva-mv" id="tva-ttc">--</span></div>
+            </div>
+          </div>
+          <div class="tact"><button class="btn-clr" id="btn-clr-e">Vider</button></div>
+        </div>
+      </div>
+
+      <!-- DEVIS DETAILLE -->
+      <div id="d-detail" class="dsec">
+        <div id="det-empty" class="dv-empty">
+          <div style="font-size:28px;margin-bottom:8px;">&#9875;</div>
+          Ajoutez l acier depuis les panels Ferraillage de chaque element.
+        </div>
+        <div id="det-content" class="hidden">
+          <div class="dg-title grp-ba">Acier - Devis Detaille Ferraillage</div>
+          <div class="twrap">
+            <table class="dtbl">
+              <thead><tr>
+                <th class="l">N</th>
+                <th class="l">Designation</th>
+                <th>Diam.</th>
+                <th>Long. unit. (m)</th>
+                <th>Nb barres</th>
+                <th>Long. tot. (ml)</th>
+                <th>Poids (kg)</th>
+                <th></th>
+              </tr></thead>
+              <tbody id="det-tbody"></tbody>
+              <tfoot>
+                <tr class="tfoot-g">
+                  <td colspan="4" class="l">TOTAL ACIER</td>
+                  <td id="det-tot-nb">--</td>
+                  <td id="det-tot-lg">--</td>
+                  <td id="det-tot-kg">--</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div class="ht-box" style="margin-top:10px;flex-direction:column;align-items:stretch;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="ht-lbl">Devis en acier</span>
+              <span class="ht-val" id="det-total-kg">--</span>
+            </div>
+            <div id="det-sections" style="display:flex;flex-direction:column;gap:4px;"></div>
+          </div>
+          <div class="tact"><button class="btn-clr" id="btn-clr-det">Vider</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="footer-txt"><strong>Calculator Pro BTP - PATEG</strong>Pour plus d informations, contactez-nous :</div>
+      <div class="cnums">
+        <div class="cnum"><span class="cnl">Moov Money</span><a href="tel:+22879862029"><span class="cnv">+228 79 86 20 29</span></a></div>
+        <div class="cnum"><span class="cnl">T-Money</span><a href="tel:+22870098977"><span class="cnv">+228 70 09 89 77</span></a></div>
+      </div>
+    </div>
+    <div class="fnote">UNITES : cm pour les sections - m pour les longueurs</div>
+  </div>
+</div>
+
+<script>
+// ===== UTILITAIRES =====
+function g(id) { return document.getElementById(id); }
+function qa(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
+function fv(v) { return parseFloat(v) || 0; }
+function iv(v) { return parseInt(v) || 1; }
+function fmt(v) { return (v && v > 0 && isFinite(v)) ? Number(v).toFixed(3) : '--'; }
+function fmtM(v) {
+  if (!v || v <= 0) return '--';
+  try { return Math.round(v).toLocaleString('fr-FR'); }
+  catch(e) { return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+}
+function findById(arr, id) {
+  for (var i = 0; i < arr.length; i++) { if (arr[i].id === id) return arr[i]; }
+  return null;
+}
+
+var flashTimer = null;
+function showFlash(msg) {
+  var el = g('flash');
+  el.textContent = msg || 'Ajoute au devis !';
+  el.classList.remove('hidden');
+  if (flashTimer) clearTimeout(flashTimer);
+  flashTimer = setTimeout(function() { el.classList.add('hidden'); }, 2000);
+}
+
+function setRV(id, v, u) {
+  var el = g(id);
+  if (!el) return;
+  el.querySelector('.rv').innerHTML = fmt(v) + '<span class="ru"> ' + u + '</span>';
+}
+
+// ===== ETAT =====
+var nextId = 1;
+var devisLignes = [];
+var devisDetail = [];
+var murRows = [{label:'',lon:'',ouv:''},{label:'',lon:'',ouv:''},{label:'',lon:'',ouv:''}];
+var murMat = 'brique';
+var CAT_BA = ['Poteaux', 'Poutres', 'Dalles', 'Fondations', 'Escaliers'];
+
+var state = {
+  poteaux:     [{shape:'rect',b:'',h:'',l:'',n:'1'}],
+  poutres:     [{b:'',h:'',l:'',n:'1'}],
+  dalles:      [{lx:'',ly:'',ep:'',n:'1'}],
+  fondations:  [{type:'semelle',a:'',b:'',h:'',n:'1'}],
+  escaliers:   [{larg:'',nm:'',hm:'',gir:'',n:'1'}],
+  revetements: [{lx:'',ly:'',ep:'',n:'1'}],
+  toitures:    [{lx:'',ly:'',pente:'',n:'1'}],
+  peintures:   [{lx:'',ly:'',couches:'2',n:'1'}],
+  menuiseries: [{type:'porte',larg:'',haut:'',n:'1'}],
+  plomberies:  [{type:'wc',n:'1',prix:''}],
+  electricites:[{type:'prise',n:'1',prix:''}]
+};
+
+
+// Update block summary when dimensions change
+function updateBlockSummary(px, idx, text) {
+  var el = document.getElementById('block-sum-'+px+'-'+idx);
+  if (el) el.innerHTML = text;
+}
+
+// ===== CALCULS =====
+function cPoteau(t) {
+  var b=fv(t.b), h=fv(t.h), l=fv(t.l), n=iv(t.n);
+  var sec=null, vol=null, cof=null;
+  if (t.shape === 'rect' && b && h) {
+    sec = (b*h)/10000;
+    if (l) { vol = sec*l*n; cof = 2*(b+h)/100*l*n; }
+  } else if (t.shape === 'circ' && b) {
+    sec = Math.PI * Math.pow(b/2, 2) / 10000;
+    if (l) { vol = sec*l*n; cof = Math.PI*b/100*l*n; }
+  }
+  return {sec:sec, vol:vol, cof:cof};
+}
+function cPoutre(t) {
+  var b=fv(t.b), h=fv(t.h), l=fv(t.l), n=iv(t.n);
+  var sec = b&&h ? (b*h)/10000 : null;
+  var vol = sec&&l ? sec*l*n : null;
+  var cof = b&&h&&l ? (2*h+b)/100*l*n : null;
+  return {sec:sec, vol:vol, cof:cof};
+}
+function cDalle(t) {
+  var lx=fv(t.lx), ly=fv(t.ly), ep=fv(t.ep), n=iv(t.n);
+  var sur = lx&&ly ? lx*ly*n : null;
+  var vol = sur&&ep ? sur*(ep/100) : null;
+  var cof = sur&&ep ? (lx*ly + 2*(lx+ly)*(ep/100))*n : null;
+  return {sur:sur, vol:vol, cof:cof};
+}
+function cFond(t) {
+  var a=fv(t.a), b=fv(t.b), h=fv(t.h), n=iv(t.n);
+  var vol=null, sur=null, per=null;
+  if (t.type==='semelle' && a&&b&&h) { vol=a*b*(h/100)*n; sur=a*b*n; per=2*(a+b)*n; }
+  else if (t.type==='filante' && a&&b&&h) { vol=a*(b/100)*(h/100)*n; sur=a*(b/100)*n; }
+  else if (t.type==='radier' && a&&b&&h) { vol=a*b*(h/100); sur=a*b; }
+  return {vol:vol, sur:sur, per:per};
+}
+function cEscalier(t) {
+  var larg=fv(t.larg), nm=iv(t.nm), hm=fv(t.hm), gir=fv(t.gir), n=iv(t.n);
+  if (!larg||!nm||!hm||!gir) return {vol:null,sur:null,ht:null,lh:null,lr:null};
+  var ht=nm*(hm/100), lh=nm*(gir/100);
+  var lr = Math.sqrt(Math.pow(ht,2) + Math.pow(lh,2)) * n;
+  var vol = larg*(hm/100)*(gir/100)*nm*n;
+  var sur = larg*(gir/100)*nm*n;
+  return {vol:vol, sur:sur, ht:ht, lh:lh, lr:lr};
+}
+function cRevetement(t) {
+  var lx=fv(t.lx), ly=fv(t.ly), ep=fv(t.ep), n=iv(t.n);
+  if (!lx||!ly) return {sur:null,car:null,mor:null};
+  var sur = lx*ly*n;
+  var car = ep>0 ? Math.ceil(sur / Math.pow(ep/100,2) * 1.05) : null;
+  return {sur:sur, car:car, mor:sur*4.5};
+}
+function cToiture(t) {
+  var lx=fv(t.lx), ly=fv(t.ly), p=fv(t.pente), n=iv(t.n);
+  if (!lx||!ly) return {sp:null,sr:null,toles:null};
+  var sp = lx*ly*n;
+  var coef = p>0 ? Math.sqrt(1+Math.pow(p/100,2)) : 1;
+  var sr = sp*coef;
+  var toles = p>0 ? Math.ceil(sr/2.64*1.1) : null;
+  return {sp:sp, sr:sr, toles:toles};
+}
+function cPeinture(t) {
+  var lx=fv(t.lx), ly=fv(t.ly), c=iv(t.couches), n=iv(t.n);
+  if (!lx||!ly) return {sur:null,pte:null};
+  var sur = lx*ly*n;
+  return {sur:sur, pte:sur*c/10};
+}
+function cMenuiserie(t) {
+  var larg=fv(t.larg), haut=fv(t.haut), n=iv(t.n);
+  return {sur: larg&&haut ? larg*haut*n : null, nb:n};
+}
+
+
+// ===== FERRAILLAGE =====
+var SEC_BARRE={'6':0.283,'8':0.503,'10':0.785,'12':1.131,'14':1.539,'16':2.011,'20':3.142,'25':4.909,'32':8.042};
+var PDL_BARRE={'6':0.222,'8':0.395,'10':0.617,'12':0.888,'14':1.208,'16':1.578,'20':2.466,'25':3.854,'32':6.313};
+var LG_STD=5.5;
+var ferrState={pt:{},pu:{},da:{},fo:{},es:{}};
+
+function initFerr(px,idx){
+  if(ferrState[px][idx]) return;
+  if(px==='fo'){
+    // Semelles : pas de cadres, 2 nappes de barres
+    ferrState[px][idx]={
+      barresX:[{nb:'4',diam:'12',nuance:'HA'}],
+      barresY:[{nb:'4',diam:'12',nuance:'HA'}],
+      enr:'5'
+    };
+  } else if(px==='da'){
+    // Dalles : pleine ou hourdi
+    ferrState[px][idx]={
+      typeDalle:'pleine',
+      barresX:[{nb:'5',diam:'10',nuance:'HA'}],
+      barresY:[{nb:'5',diam:'10',nuance:'HA'}],
+      enr:'2',
+      // Hourdi
+      espPoutrelles:'60',
+      poutrelleLarg:'12',
+      poutrellHaut:'20',
+      barresPoutrelle:[{nb:'2',diam:'12',nuance:'HA'}],
+      epaisseurComp:'5',
+      barresComp:[{nb:'5',diam:'6',nuance:'RL'}]
+    };
+  } else if(px==='es'){
+    // Escaliers : calcul BAEL complet
+    ferrState[px][idx]={
+      e:'15',        // epaisseur paillasse cm
+      fc28:'25',     // resistance beton MPa
+      fe:'500',      // limite elasticite acier MPa
+      q:'2.5',       // charge exploitation kN/m2
+      enr:'2',       // enrobage cm
+      // barres calculees automatiquement, ajustables
+      barresPrinc:[{nb:'5',diam:'10',nuance:'HA'}],
+      barresRep:[{nb:'4',diam:'8',nuance:'RL'}]
+    };
+  } else {
+    // Poteaux et poutres
+    ferrState[px][idx]={
+      barres:[{nb:'4',diam:'12',nuance:'HA'}],
+      avecCadres: true,
+      avecEtriers: false,
+      esp:'15',
+      espEtr:'20',
+      enr:'3',
+      dc:'8',
+      dcNuance:'RL',
+      de:'8',
+      deNuance:'RL'
+    };
+  }
+}
+
+function dOpts(sel){
+  var ds=['6','8','10','12','14','16','20','25','32'],h='';
+  for(var i=0;i<ds.length;i++) h+='<option value="'+ds[i]+'"'+(ds[i]===sel?' selected':'')+'>O'+ds[i]+'</option>';
+  return h;
+}
+function nOpts(sel){
+  var ns=[['HA','HA (haute adherence)'],['RL','RL (rond lisse)']],h='';
+  var s=sel||'HA';
+  for(var i=0;i<ns.length;i++) h+='<option value="'+ns[i][0]+'"'+(ns[i][0]===s?' selected':'')+'>'+ns[i][0]+'</option>';
+  return h;
+}
+
+function rowBarresHTML(rows,cls,px,idx){
+  var h='';
+  for(var k=0;k<rows.length;k++){
+    h+='<div style="display:flex;gap:6px;align-items:flex-end;margin-bottom:5px;">'+
+      '<div class="field" style="flex:1;margin:0;"><label>Nb barres</label>'+
+      '<input type="number" class="'+cls+'-nb" data-px="'+px+'" data-i="'+idx+'" data-k="'+k+'" value="'+rows[k].nb+'" min="1"/></div>'+
+      '<div class="field" style="flex:0.85;margin:0;"><label>Nuance</label>'+
+      '<select class="'+cls+'-nu" data-px="'+px+'" data-i="'+idx+'" data-k="'+k+'">'+nOpts(rows[k].nuance)+'</select></div>'+
+      '<div class="field" style="flex:1;margin:0;"><label>Diam.</label>'+
+      '<select class="'+cls+'-dm" data-px="'+px+'" data-i="'+idx+'" data-k="'+k+'">'+dOpts(rows[k].diam)+'</select></div>'+
+      (rows.length>1?'<button class="'+cls+'-del" data-px="'+px+'" data-i="'+idx+'" data-k="'+k+'" style="background:transparent;border:none;color:var(--b2);cursor:pointer;font-size:14px;padding-bottom:8px;">x</button>':'')+
+      '</div>';
+  }
+  return h;
+}
+
+function fr(val,dec){
+  // Format français : virgule + 2 chiffres
+  if(!val||val<=0||!isFinite(val))return '--';
+  return Number(val).toFixed(dec!==undefined?dec:2).replace('.',',');
+}
+function rrowP(lbl,val,u,dec){
+  return '<div class="rrow rg" style="border-left-color:var(--purple);"><span class="rl">'+lbl+'</span><span class="rv">'+fr(val,dec)+'<span class="ru" style="color:var(--purple);"> '+u+'</span></span></div>';
+}
+function rrowB(lbl,val,u){
+  var v=(val&&val>0)?Math.ceil(val):'--';
+  return '<div class="rrow rb"><span class="rl">'+lbl+'</span><span class="rv">'+v+'<span class="ru"> '+u+'</span></span></div>';
+}
+function rrowG(lbl,val,u,dec){
+  return '<div class="rrow rgreen"><span class="rl">'+lbl+'</span><span class="rv">'+fr(val,dec)+'<span class="ru"> '+u+'</span></span></div>';
+}
+
+// ─── PANEL POTEAUX / POUTRES / ESCALIERS ───
+function makeFerrPanelPPE(px,idx){
+  initFerr(px,idx);
+  var fd=ferrState[px][idx];
+  return '<div class="ferr-box">'+
+    '<div class="ferr-title">Ferraillage</div>'+
+    // Barres longitudinales
+    '<div style="font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:6px;">Barres longitudinales</div>'+
+    '<div id="frws-'+px+'-'+idx+'">'+rowBarresHTML(fd.barres,'fb',px,idx)+'</div>'+
+    '<button class="fadd btn-add" data-px="'+px+'" data-i="'+idx+'" style="margin-bottom:8px;font-size:10px;">+ Ajouter type de barre</button>'+
+    '<div id="frl-'+px+'-'+idx+'"></div>'+
+    '<div class="ferr-sep"></div>'+
+    // Cadres OBLIGATOIRES
+    '<div style="font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:6px;">Cadres (obligatoires — BAEL)</div>'+
+    '<div class="g3">'+
+      '<div class="field"><label>Espacement cadres <span class="unit">(cm)</span></label>'+
+      '<input type="number" class="fesp" data-px="'+px+'" data-i="'+idx+'" value="'+fd.esp+'" placeholder="15"/></div>'+
+      '<div class="field"><label>Enrobage <span class="unit">(cm)</span></label>'+
+      '<input type="number" class="fenr" data-px="'+px+'" data-i="'+idx+'" value="'+fd.enr+'" placeholder="3"/></div>'+
+      '<div class="field"><label>Nuance cadre</label>'+
+      '<select class="fdcnu" data-px="'+px+'" data-i="'+idx+'">'+nOpts(fd.dcNuance||'RL')+'</select></div>'+
+    '</div>'+
+    '<div class="field"><label>Diam. cadre</label>'+
+    '<select class="fdc" data-px="'+px+'" data-i="'+idx+'">'+dOpts(fd.dc)+'</select></div>'+
+    '<div id="frc-'+px+'-'+idx+'"></div>'+
+    '<div class="ferr-sep"></div>'+
+    // Etriers OPTIONNELS
+    '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:8px;">'+
+      '<input type="checkbox" class="fetr-chk" data-px="'+px+'" data-i="'+idx+'"'+(fd.avecEtriers?' checked':'')+' style="width:15px;height:15px;accent-color:var(--purple);"/>'+
+      'Etriers (optionnel)'+
+    '</label>'+
+    '<div id="fetr-wrap-'+px+'-'+idx+'"'+(fd.avecEtriers?'':' style="display:none;"')+'>'+
+      '<div class="g2">'+
+        '<div class="field"><label>Espacement etriers <span class="unit">(cm)</span></label>'+
+        '<input type="number" class="fesp-e" data-px="'+px+'" data-i="'+idx+'" value="'+(fd.espEtr||20)+'" placeholder="20"/></div>'+
+        '<div class="field"><label>Nuance etrier</label>'+
+        '<select class="fdenu" data-px="'+px+'" data-i="'+idx+'">'+nOpts(fd.deNuance||'RL')+'</select></div>'+
+      '</div>'+
+      '<div class="field"><label>Diam. etrier</label>'+
+      '<select class="fde" data-px="'+px+'" data-i="'+idx+'">'+dOpts(fd.de||'8')+'</select></div>'+
+      '<div id="fre-'+px+'-'+idx+'"></div>'+
+    '</div>'+
+    '<div class="ferr-sep"></div>'+
+    '<button class="bfa" data-px="'+px+'" data-i="'+idx+'">+ Ajouter acier au devis detaille</button>'+
+    '</div>';
+}
+
+// ─── PANEL SEMELLES (pas de cadres) ───
+function makeFerrPanelFond(idx){
+  var px='fo'; initFerr(px,idx); var fd=ferrState[px][idx];
+  return '<div class="ferr-box">'+
+    '<div class="ferr-title">Ferraillage</div>'+
+    '<p style="font-size:10px;color:var(--grey);margin-bottom:8px;">Nappe de barres inférieures (sens X et sens Y) + enrobage.</p>'+
+    '<div class="field"><label>Enrobage <span class="unit">(cm)</span></label>'+
+    '<input type="number" class="fenr" data-px="fo" data-i="'+idx+'" value="'+fd.enr+'" placeholder="5"/></div>'+
+    '<div class="ferr-sep"></div>'+
+    '<div style="font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700;text-transform:uppercase;margin:6px 0;">Barres sens X (longueur)</div>'+
+    '<div id="frws-fo-x-'+idx+'">'+rowBarresHTML(fd.barresX,'fbx',px,idx)+'</div>'+
+    '<button class="fadd-x btn-add" data-px="fo" data-i="'+idx+'" style="margin-bottom:8px;font-size:10px;">+ Ajouter type barre X</button>'+
+    '<div id="frl-fo-x-'+idx+'"></div>'+
+    '<div class="ferr-sep"></div>'+
+    '<div style="font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700;text-transform:uppercase;margin:6px 0;">Barres sens Y (largeur)</div>'+
+    '<div id="frws-fo-y-'+idx+'">'+rowBarresHTML(fd.barresY,'fby',px,idx)+'</div>'+
+    '<button class="fadd-y btn-add" data-px="fo" data-i="'+idx+'" style="margin-bottom:8px;font-size:10px;">+ Ajouter type barre Y</button>'+
+    '<div id="frl-fo-y-'+idx+'"></div>'+
+    '<div id="frl-fo-'+idx+'"></div>'+
+    '<div class="ferr-sep"></div>'+
+    '<button class="bfa" data-px="fo" data-i="'+idx+'">+ Ajouter acier au devis detaille</button>'+
+    '</div>';
+}
+
+// ─── PANEL DALLES ───
+function makeFerrPanelDalle(idx){
+  var px='da'; initFerr(px,idx); var fd=ferrState[px][idx];
+  var isHourdi=fd.typeDalle==='hourdi';
+  return '<div class="ferr-box">'+
+    '<div class="ferr-title">Ferraillage Dalle</div>'+
+    '<div class="tog-grp">'+
+      '<button class="tog'+(isHourdi?'':' active')+' fda-type" data-t="pleine" data-px="da" data-i="'+idx+'">Dalle pleine</button>'+
+      '<button class="tog'+(isHourdi?' active':'')+' fda-type" data-t="hourdi" data-px="da" data-i="'+idx+'">Dalle en hourdi</button>'+
+    '</div>'+
+
+    // Dalle pleine
+    '<div id="fda-pleine-'+idx+'"'+(isHourdi?' style="display:none;"':'')+'>'+
+      '<div class="field"><label>Enrobage <span class="unit">(cm)</span></label>'+
+      '<input type="number" class="fenr" data-px="da" data-i="'+idx+'" value="'+fd.enr+'" placeholder="2"/></div>'+
+      '<div class="ferr-sep"></div>'+
+      '<div style="font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700;text-transform:uppercase;margin:6px 0;">Barres sens X (longueur Lx) — par ml</div>'+
+      '<div id="frws-da-x-'+idx+'">'+rowBarresHTML(fd.barresX,'fbx','da',idx)+'</div>'+
+      '<button class="fadd-x btn-add" data-px="da" data-i="'+idx+'" style="margin-bottom:6px;font-size:10px;">+ Ajouter barre X</button>'+
+      '<div id="frl-da-x-'+idx+'"></div>'+
+      '<div class="ferr-sep"></div>'+
+      '<div style="font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700;text-transform:uppercase;margin:6px 0;">Barres sens Y (largeur Ly) — par ml</div>'+
+      '<div id="frws-da-y-'+idx+'">'+rowBarresHTML(fd.barresY,'fby','da',idx)+'</div>'+
+      '<button class="fadd-y btn-add" data-px="da" data-i="'+idx+'" style="margin-bottom:6px;font-size:10px;">+ Ajouter barre Y</button>'+
+      '<div id="frl-da-y-'+idx+'"></div>'+
+    '</div>'+
+
+    // Dalle hourdi
+    '<div id="fda-hourdi-'+idx+'"'+(isHourdi?'':' style="display:none;"')+'>'+
+      '<p style="font-size:10px;color:var(--grey);margin-bottom:8px;">Renseignez le ferraillage des poutrelles et de la dalle de compression.</p>'+
+      '<div class="g2">'+
+        '<div class="field"><label>Espacement poutrelles <span class="unit">(cm)</span></label>'+
+        '<input type="number" class="fesp-p" data-px="da" data-i="'+idx+'" value="'+(fd.espPoutrelles||60)+'" placeholder="60"/></div>'+
+        '<div class="field"><label>Enrobage <span class="unit">(cm)</span></label>'+
+        '<input type="number" class="fenr" data-px="da" data-i="'+idx+'" value="'+fd.enr+'" placeholder="2"/></div>'+
+      '</div>'+
+      '<div style="font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700;text-transform:uppercase;margin:6px 0;">Dimensions de la poutrelle (section en T)</div>'+
+      '<div class="g2">'+
+        '<div class="field"><label>Largeur poutrelle b <span class="unit">(cm)</span></label>'+
+        '<input type="number" class="fpb" data-px="da" data-i="'+idx+'" value="'+(fd.poutrelleLarg||12)+'" placeholder="12"/></div>'+
+        '<div class="field"><label>Hauteur poutrelle h <span class="unit">(cm)</span></label>'+
+        '<input type="number" class="fph" data-px="da" data-i="'+idx+'" value="'+(fd.poutrellHaut||20)+'" placeholder="20"/></div>'+
+      '</div>'+
+      '<div style="font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700;text-transform:uppercase;margin:6px 0;">Barres par poutrelle</div>'+
+      '<div id="frws-da-p-'+idx+'">'+rowBarresHTML(fd.barresPoutrelle,'fbp','da',idx)+'</div>'+
+      '<button class="fadd-p btn-add" data-px="da" data-i="'+idx+'" style="margin-bottom:6px;font-size:10px;">+ Ajouter barre poutrelle</button>'+
+      '<div id="frl-da-p-'+idx+'"></div>'+
+      '<div class="ferr-sep"></div>'+
+      '<div style="font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700;text-transform:uppercase;margin:6px 0;">Dalle de compression (ep.'+fd.epaisseurComp+'cm) — barres par ml</div>'+
+      '<div class="field"><label>Epaisseur dalle compression <span class="unit">(cm)</span></label>'+
+      '<input type="number" class="fepcomp" data-px="da" data-i="'+idx+'" value="'+fd.epaisseurComp+'" placeholder="5"/></div>'+
+      '<div id="frws-da-c-'+idx+'">'+rowBarresHTML(fd.barresComp,'fbc','da',idx)+'</div>'+
+      '<button class="fadd-c btn-add" data-px="da" data-i="'+idx+'" style="margin-bottom:6px;font-size:10px;">+ Ajouter barre compression</button>'+
+      '<div id="frl-da-c-'+idx+'"></div>'+
+    '</div>'+
+
+    '<div id="frl-da-'+idx+'"></div>'+
+    '<div class="ferr-sep"></div>'+
+    '<button class="bfa" data-px="da" data-i="'+idx+'">+ Ajouter acier au devis detaille</button>'+
+    '</div>';
+}
+
+// ─── makeFerraillagePanel dispatch ───
+function makeFerraillagePanel(px,idx){
+  if(px==='fo') return makeFerrPanelFond(idx);
+  if(px==='da') return makeFerrPanelDalle(idx);
+  if(px==='es') return makeFerrPanelEscalier(idx);
+  return makeFerrPanelPPE(px,idx);
+}
+
+// ─── CALCUL BARRES HELPER ───
+function calcBarres(rows, longueur, nbEl){
+  var asT=0, lgT=0, pdT=0, detail=[], desc=[], order=[];
+  for(var k=0;k<rows.length;k++){
+    var n=iv(rows[k].nb), d=rows[k].diam, nu=rows[k].nuance||'HA';
+    var sec=SEC_BARRE[d]||0, secTot=n*sec;
+    asT+=secTot;
+    var lgB=0,nb55=0,pdB=0;
+    if(longueur&&nbEl){lgB=n*longueur*nbEl;pdB=lgB*(PDL_BARRE[d]||0);nb55=Math.ceil(lgB/LG_STD);}
+    lgT+=lgB; pdT+=pdB;
+    desc.push(n+nu+d);
+    if(nb55>0) order.push(nb55+nu+d);
+    detail.push({n:n,d:d,nu:nu,secTot:secTot,lgB:lgB,nb55:nb55,pdB:pdB});
+  }
+  return {asT:asT,lgT:lgT,pdT:pdT,desc:desc,detail:detail,order:order,nb55Tot:lgT>0?Math.ceil(lgT/LG_STD):0};
+}
+
+function barresHTML(res){
+  var h='';
+  for(var k=0;k<res.detail.length;k++){
+    var d=res.detail[k];
+    h+='<div class="rrow rg" style="border-left-color:var(--purple);">'+
+      '<span class="rl">'+d.n+' barres '+(d.nu||'HA')+d.d+' mm</span>'+
+      '<span class="rv">'+fr(d.secTot,2)+'<span class="ru" style="color:var(--purple);"> cm2</span></span></div>';
+    if(d.nb55>0){
+      h+='<div class="rrow rb" style="padding-left:18px;">'+
+        '<span class="rl" style="font-size:10px;">Barres '+(d.nu||'HA')+d.d+' de 5.5m a commander</span>'+
+        '<span class="rv">'+d.nb55+'<span class="ru"> u</span></span></div>';
+    }
+  }
+  if(res.asT>0) h+=rrowG('Section totale acier',res.asT,'cm2',2);
+  // Note BAEL section min
+  if(res.lgT>0) h+=rrowP('Longueur totale',res.lgT,'ml',1)+rrowP('Poids total',res.pdT,'kg',1);
+  return h;
+}
+
+
+// ─── PANEL ESCALIER BAEL ───
+function makeFerrPanelEscalier(idx){
+  var px='es'; initFerr(px,idx); var fd=ferrState[px][idx];
+  return '<div class="ferr-box">'+
+    '<div class="ferr-title">Ferraillage Escalier — BAEL 91</div>'+
+    '<p style="font-size:10px;color:var(--grey);margin-bottom:10px;">Calcul selon BAEL 91. Renseignez les parametres de la paillasse et les charges.</p>'+
+
+    // Données béton/acier
+    '<div style="font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:6px;">Parametres de calcul</div>'+
+    '<div class="g2">'+
+      '<div class="field"><label>Epaisseur paillasse e <span class="unit">(cm)</span></label>'+
+      '<input type="number" class="fes-e" data-px="es" data-i="'+idx+'" value="'+(fd.e||15)+'" placeholder="L/30"/></div>'+
+      '<div class="field"><label>Enrobage <span class="unit">(cm)</span></label>'+
+      '<input type="number" class="fenr" data-px="es" data-i="'+idx+'" value="'+(fd.enr||2)+'" placeholder="2"/></div>'+
+      '<div class="field"><label>fc28 beton <span class="unit">(MPa)</span></label>'+
+      '<input type="number" class="fes-fc" data-px="es" data-i="'+idx+'" value="'+(fd.fc28||25)+'" placeholder="25"/></div>'+
+      '<div class="field"><label>fe acier <span class="unit">(MPa)</span></label>'+
+      '<input type="number" class="fes-fe" data-px="es" data-i="'+idx+'" value="'+(fd.fe||500)+'" placeholder="500"/></div>'+
+      '<div class="field"><label>Charge exploit. q <span class="unit">(kN/m2)</span></label>'+
+      '<input type="number" class="fes-q" data-px="es" data-i="'+idx+'" value="'+(fd.q||2.5)+'" placeholder="2.5"/></div>'+
+    '</div>'+
+
+    // Résultats BAEL
+    '<div id="frl-es-bael-'+idx+'">'+
+      '<div class="rrow rgr"><span class="rl">Renseignez l escalier et les parametres</span><span class="rv">--</span></div>'+
+    '</div>'+
+    '<div class="ferr-sep"></div>'+
+
+    // Barres principales (ajustables)
+    '<div style="font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:6px;">Barres principales (ajustables)</div>'+
+    '<div id="frws-es-p-'+idx+'">'+rowBarresHTML(fd.barresPrinc||[{nb:5,diam:10}],'fep','es',idx)+'</div>'+
+    '<button class="fadd-ep btn-add" data-px="es" data-i="'+idx+'" style="margin-bottom:6px;font-size:10px;">+ Ajouter type barre princ.</button>'+
+    '<div id="frl-es-princ-'+idx+'"></div>'+
+    '<div class="ferr-sep"></div>'+
+
+    // Barres de répartition
+    '<div style="font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:6px;">Barres de repartition</div>'+
+    '<div id="frws-es-r-'+idx+'">'+rowBarresHTML(fd.barresRep||[{nb:4,diam:8}],'fer','es',idx)+'</div>'+
+    '<button class="fadd-er btn-add" data-px="es" data-i="'+idx+'" style="margin-bottom:6px;font-size:10px;">+ Ajouter type barre rép.</button>'+
+    '<div id="frl-es-rep-'+idx+'"></div>'+
+
+    '<div class="ferr-sep"></div>'+
+    '<button class="bfa" data-px="es" data-i="'+idx+'">+ Ajouter acier au devis detaille</button>'+
+    '</div>';
+}
+
+// ─── updFerr : dispatch selon element ───
+function updFerr(px,idx,geom){
+  if(px==='fo'){updFerrFond(idx,geom);return;}
+  if(px==='da'){updFerrDalle(idx,geom);return;}
+  if(px==='es'){updFerrEscalier(idx,geom);return;}
+  updFerrPPE(px,idx,geom);
+}
+
+// ─── updFerr ESCALIER BAEL 91 ───
+function updFerrEscalier(idx,geom){
+  var fd=ferrState['es'][idx]; if(!fd)return;
+  // Donnees geometriques depuis l escalier
+  var b=geom?geom.larg/100:0;    // largeur en m
+  var lHoriz=geom?geom.longueur:0; // portee horizontale m
+  var lVert=geom?geom.lVert:0;    // hauteur totale m
+  var nm=geom?geom.nm:0;
+  var hm=geom?geom.hm:0;
+  var gir=geom?geom.gir:0;
+  var nb=geom?geom.nb:1;
+
+  // Parametres calcul
+  var e=fv(fd.e)||15;         // epaisseur paillasse cm
+  var enr=fv(fd.enr)||2;      // enrobage cm
+  var fc28=fv(fd.fc28)||25;   // MPa
+  var fe=fv(fd.fe)||500;      // MPa
+  var q=fv(fd.q)||2.5;        // kN/m2
+
+  var elBael=document.getElementById('frl-es-bael-'+idx);
+  if(!lHoriz||!b||!nm||!hm||!gir){
+    if(elBael)elBael.innerHTML='<div class="rrow rgr"><span class="rl">Renseignez les dimensions de l escalier</span><span class="rv">--</span></div>';
+    return;
+  }
+
+  // ── CHARGES (BAEL ULS) ──
+  // Poids propre paillasse
+  var gPaillasse=25*(e/100); // kN/m2 (25 kN/m3)
+  // Poids des marches (approximation : triangles de beton)
+  var gMarches=25*(hm/100)/2; // kN/m2
+  var gTotal=gPaillasse+gMarches+1.5; // +1.5 carrelage+enduit
+  // ULS : 1,35g + 1,5q
+  var wU=1.35*gTotal+1.5*q; // kN/m2
+
+  // ── MOMENT (travee isostatique) ──
+  var Mu=wU*lHoriz*lHoriz/8; // kN.m/m
+
+  // ── SECTION ACIER (BAEL) ──
+  var eMini=lHoriz/30; // epaisseur mini recommandee m
+  var d=(e-enr-0.6)/100; // hauteur utile m (en deduisant enr + demi-phi ~6mm)
+  if(d<=0)d=0.001;
+  // mu reduit
+  var muR=Mu/(b*d*d*0.85*fc28*1000);
+  // Pivot A : mu <= 0.372 pour acier HA
+  var pivot=muR<=0.372?'A':'B (sur-arme !)';
+  var alpha=(1-Math.sqrt(Math.abs(1-2*muR/0.8)))/0.8;
+  var z=d*(1-0.4*alpha);
+  // As necessaire cm2/ml
+  var asNec=(Mu/(z*(fe/1.15)))*10000; // cm2/m
+  var asTot=asNec*b; // cm2 pour largeur b
+
+  // Armatures de repartition (BAEL) : As_rep = As/4
+  var asRep=asTot/4;
+
+  // As min BAEL : 0.23*b*d*ft28/fe
+  var ft28=0.6+0.06*fc28; // MPa
+  var asMin=Math.max(0.23*b*d*100*ft28/fe, 0.001*b*d)*100; // cm2
+
+  // ── PROPOSITION BARRES ──
+  // Proposer arrangement selon As calculee
+  function proposerBarre(as_cm2_ml,larg_m){
+    var options=[];
+    var diams=[8,10,12,14,16];
+    for(var i=0;i<diams.length;i++){
+      var d2=diams[i], sec=SEC_BARRE[String(d2)];
+      var nbMl=Math.ceil(as_cm2_ml/sec);
+      var esp=nbMl>0?Math.floor(larg_m*100/nbMl):0;
+      if(esp>=7) options.push({d:d2,nb:nbMl,esp:esp,as:nbMl*sec*larg_m});
+    }
+    return options.length>0?options[1]||options[0]:null; // preferer 2e option
+  }
+  var propPrinc=proposerBarre(asNec,b);
+  var propRep=proposerBarre(asRep/lHoriz,b); // rep sur longueur
+
+  // ── AFFICHAGE BAEL ──
+  var eMin_cm=(eMini*100).toFixed(1);
+  var okPivot=pivot==='A';
+  var okAs=asTot>=asMin;
+  var okE=e>=eMini*100;
+  if(elBael){
+    elBael.innerHTML=
+      // Geometrie
+      '<div style="font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700;text-transform:uppercase;margin:6px 0 4px;">Verification geometrique (BAEL)</div>'+
+      '<div class="rrow rg" style="border-left-color:var(--purple);"><span class="rl">Epaisseur min. recommandee (L/30)</span><span class="rv">'+fr(eMini*100,1)+'<span class="ru" style="color:var(--purple);"> cm</span></span></div>'+
+      '<div style="font-size:10px;padding:3px 8px;color:'+(okE?'var(--green)':'var(--orange)')+';">'+(okE?'✓ Epaisseur OK':'⚠ Epaisseur insuffisante — augmenter a min. '+eMin_cm+' cm')+'</div>'+
+
+      // Charges
+      '<div style="font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700;text-transform:uppercase;margin:8px 0 4px;">Charges de calcul</div>'+
+      rrowP('Poids propre paillasse gp',gPaillasse,'kN/m2',2)+
+      rrowP('Poids des marches gm',gMarches,'kN/m2',2)+
+      rrowP('Total charges perm. g',gTotal,'kN/m2',2)+
+      rrowP('Charge ULS wu (1,35g+1,5q)',wU,'kN/m2',2)+
+
+      // Moment
+      '<div style="font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700;text-transform:uppercase;margin:8px 0 4px;">Moment de calcul</div>'+
+      rrowP('Mu = wu × L² / 8',Mu,'kN.m/ml',2)+
+      rrowP('Hauteur utile d',d*100,'cm',1)+
+      '<div class="rrow rg" style="border-left-color:var(--purple);"><span class="rl">Moment reduit μ</span><span class="rv">'+fr(muR,4)+'<span class="ru" style="color:var(--purple);"> ['+pivot+']</span></span></div>'+
+
+      // Acier
+      '<div style="font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700;text-transform:uppercase;margin:8px 0 4px;">Section acier calculee (BAEL)</div>'+
+      rrowP('As necesaire (princ.) par ml',asNec,'cm2/ml',2)+
+      rrowP('As total pour largeur '+fr(b,2)+'m',asTot,'cm2',2)+
+      rrowP('As min BAEL',asMin,'cm2',2)+
+      '<div style="font-size:10px;padding:3px 8px;color:'+(okAs?'var(--green)':'var(--orange)')+';">'+(okAs?'✓ Section OK':'⚠ Augmenter les armatures : As min = '+fr(asMin,2)+' cm2')+'</div>'+
+      rrowP('As repartition = As/4',asRep,'cm2',2)+
+
+      // Proposition
+      '<div style="font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700;text-transform:uppercase;margin:8px 0 4px;">Proposition BAEL</div>'+
+      (propPrinc?
+        '<div style="background:rgba(52,211,153,0.08);border:1px solid var(--green);border-radius:6px;padding:8px 11px;margin-bottom:5px;font-size:12px;">'+
+        '✓ Barres princ. : <strong style="color:var(--green);">'+propPrinc.nb+' barres O'+propPrinc.d+' (esp. '+propPrinc.esp+' cm)</strong> = '+fr(propPrinc.as,2)+' cm2'+
+        '</div>':'<div style="color:var(--grey);font-size:11px;padding:4px 8px;">Verifiez les parametres</div>')+
+      (propRep?
+        '<div style="background:rgba(56,189,248,0.06);border:1px solid var(--blue);border-radius:6px;padding:8px 11px;font-size:12px;">'+
+        '✓ Barres rep. : <strong style="color:var(--blue);">'+propRep.nb+' barres O'+propRep.d+' (esp. '+propRep.esp+' cm)</strong>'+
+        '</div>':'');
+  }
+
+  // Ferraillage quantitatif (barres ajustees par l utilisateur)
+  var resPrinc=calcBarres(fd.barresPrinc||[{nb:5,diam:'10'}],lHoriz,b*10*nb);
+  var resRep=calcBarres(fd.barresRep||[{nb:4,diam:'8'}],b,lHoriz*10*nb);
+  var elP=document.getElementById('frl-es-princ-'+idx);
+  var elR=document.getElementById('frl-es-rep-'+idx);
+  if(elP) elP.innerHTML=barresHTML(resPrinc)+
+    '<div class="rrow rg" style="border-left-color:var(--gold);"><span class="rl">As pose (princ.)</span>'+
+    '<span class="rv">'+fr(resPrinc.asT,2)+'<span class="ru" style="color:var(--gold);"> cm2</span></span></div>'+
+    (resPrinc.asT>=asTot&&asTot>0?
+      '<div style="font-size:10px;padding:3px 8px;color:var(--green);">✓ As pose > As calculee</div>':
+      asTot>0?'<div style="font-size:10px;padding:3px 8px;color:var(--orange);">⚠ As insuffisante — ajouter des barres</div>':'');
+  if(elR) elR.innerHTML=barresHTML(resRep);
+
+  fd._res={
+    descPrinc:resPrinc.desc.join('+'), orderPrinc:resPrinc.order, pdPrinc:resPrinc.pdT, nb55Princ:resPrinc.nb55Tot, lgPrinc:resPrinc.lgT,
+    descRep:resRep.desc.join('+'), orderRep:resRep.order, pdRep:resRep.pdT, nb55Rep:resRep.nb55Tot, lgRep:resRep.lgT,
+    Mu:Mu, asNec:asNec, asRep:asRep
+  };
+}
+
+
+// ─── updFerr POTEAUX / POUTRES / ESCALIERS ───
+function calcCadreEtrier(lg,nb,larg,haut,esp,enr,dc,label,nuance){
+  // BAEL : esp max cadres = min(a1, a2, 15*phi_l)
+  if(!esp||!enr||!dc||!larg||!haut||!lg||!nb) return null;
+  var bi=larg-2*enr, hi=haut-2*enr;
+  if(bi<=0||hi<=0) return null;
+  var lgUn=(2*(bi+hi)+20)/100; // perimetre + 2 crochets 10cm
+  var nbEl=Math.ceil(lg*100/esp)+1;
+  var nbTot=nbEl*nb;
+  var lgTot=nbTot*lgUn;
+  var nb55=Math.ceil(lgTot/LG_STD);
+  var poids=lgTot*(PDL_BARRE[dc]||0);
+  // BAEL verification espacement max
+  var espMax=Math.min(larg,haut,30); // cm - BAEL poteaux
+  var bael=esp>espMax?'⚠ BAEL: esp. max recommande '+espMax.toFixed(0)+' cm':'✓ BAEL OK';
+  return {bi:bi,hi:hi,lgUn:lgUn,nbEl:nbEl,nbTot:nbTot,lgTot:lgTot,nb55:nb55,poids:poids,bael:bael,dc:dc,esp:esp,label:label,nuance:nuance||'RL'};
+}
+function renderCadreHTML(r){
+  if(!r) return '<div class="rrow rgr"><span class="rl">Verifiez dimensions et enrobage</span><span class="rv">--</span></div>';
+  return '<div class="rrow rg" style="border-left-color:var(--purple);">'+
+      '<span class="rl">Dim. int. (l x h)</span>'+
+      '<span class="rv">'+fr(r.bi,1)+' x '+fr(r.hi,1)+'<span class="ru" style="color:var(--purple);"> cm</span></span></div>'+
+    rrowP('Longueur un '+r.label,r.lgUn,'m',2)+
+    rrowB('Nb '+r.label+'s par element',r.nbEl,'u')+
+    rrowB('Nb '+r.label+'s total',r.nbTot,'u')+
+    rrowP('Long. totale '+r.label+'s',r.lgTot,'ml',2)+
+    '<div class="rrow rb"><span class="rl">Barres '+r.nuance+r.dc+' de 5,5m ('+r.label+'s)</span><span class="rv">'+r.nb55+'<span class="ru"> u</span></span></div>'+
+    rrowP('Poids '+r.label+'s',r.poids,'kg',2)+
+    '<div style="font-size:10px;color:'+(r.bael.indexOf('⚠')>=0?'var(--orange)':'var(--green)')+';;padding:4px 8px;">'+r.bael+'</div>';
+}
+
+function updFerrPPE(px,idx,geom){
+  var fd=ferrState[px][idx]; if(!fd)return;
+  var lg=geom?geom.longueur:0, nb=geom?geom.nb:1;
+  var larg=geom?geom.larg:0, haut=geom?geom.haut:0;
+
+  // Barres longitudinales
+  var res=calcBarres(fd.barres,lg,nb);
+  var elL=document.getElementById('frl-'+px+'-'+idx);
+  // BAEL section min acier long
+  var sMin=0.002*larg*haut; // BAEL: As_min = 0,2% pour poteaux
+  var baelNote='';
+  if(larg&&haut&&res.asT>0){
+    baelNote='<div style="font-size:10px;color:'+(res.asT>=sMin?'var(--green)':'var(--orange)')+';;padding:4px 8px;">'+
+      (res.asT>=sMin?'✓ BAEL OK':'⚠ BAEL: As min = '+fr(sMin,2)+' cm2')+
+    '</div>';
+  }
+  if(elL) elL.innerHTML=barresHTML(res)+baelNote;
+
+  // Cadres OBLIGATOIRES
+  var elC=document.getElementById('frc-'+px+'-'+idx);
+  var rc=calcCadreEtrier(lg,nb,larg,haut,fv(fd.esp),fv(fd.enr),fd.dc,'cadre',fd.dcNuance||'RL');
+  if(elC) elC.innerHTML=renderCadreHTML(rc);
+
+  // Etriers OPTIONNELS
+  var elE=document.getElementById('fre-'+px+'-'+idx);
+  if(elE){
+    if(fd.avecEtriers){
+      var re=calcCadreEtrier(lg,nb,larg,haut,fv(fd.espEtr||20),fv(fd.enr),fd.de||'8','etrier',fd.deNuance||'RL');
+      elE.innerHTML=renderCadreHTML(re);
+    } else {
+      elE.innerHTML='';
+    }
+  }
+
+  fd._res={
+    desc:res.desc.join('+'),order:res.order,asT:res.asT,lgT:res.lgT,nb55L:res.nb55Tot,pdL:res.pdT,
+    cadre:rc,
+    etrier:fd.avecEtriers?calcCadreEtrier(lg,nb,larg,haut,fv(fd.espEtr||20),fv(fd.enr),fd.de||'8','etrier',fd.deNuance||'RL'):null
+  };
+}
+
+// ─── updFerr SEMELLES ───
+function updFerrFond(idx,geom){
+  var px='fo', fd=ferrState[px][idx]; if(!fd)return;
+  var lx=geom?geom.longueur:0, ly=geom?geom.largeur:0, nb=geom?geom.nb:1;
+  var enr=fv(fd.enr);
+  // Longueur barre X = longueur semelle - 2*enrobage
+  var lgBarX=lx>0&&enr>0?lx-2*enr/100:lx;
+  var lgBarY=ly>0&&enr>0?ly-2*enr/100:ly;
+
+  var resX=calcBarres(fd.barresX,lgBarX,nb);
+  var resY=calcBarres(fd.barresY,lgBarY,nb);
+
+  var elX=document.getElementById('frl-fo-x-'+idx);
+  var elY=document.getElementById('frl-fo-y-'+idx);
+  var elTot=document.getElementById('frl-fo-'+idx);
+
+  if(elX) elX.innerHTML=barresHTML(resX);
+  if(elY) elY.innerHTML=barresHTML(resY);
+
+  var pdTot=resX.pdT+resY.pdT;
+  var lgTot=resX.lgT+resY.lgT;
+  if(elTot && pdTot>0){
+    elTot.innerHTML=
+      rrowG('Poids total acier semelle',pdTot,'kg',1)+
+      rrowP('Longueur totale acier',lgTot,'ml',1);
+  }
+  fd._res={
+    descX:resX.desc.join('+'),descY:resY.desc.join('+'),
+    pdX:resX.pdT,pdY:resY.pdT,pdTot:pdTot,
+    nb55X:resX.nb55Tot,nb55Y:resY.nb55Tot
+  };
+}
+
+// ─── updFerr DALLE ───
+function updFerrDalle(idx,geom){
+  var px='da', fd=ferrState[px][idx]; if(!fd)return;
+  var lx=geom?geom.longueur:0, ly=geom?geom.largeur:0, nb=geom?geom.nb:1;
+  var enr=fv(fd.enr);
+
+  if(fd.typeDalle==='pleine'){
+    // Barres sens X : sur longueur Lx, nb barres/ml * Ly
+    var nbElX=ly>0?Math.ceil(ly*100/((fd.barresX[0]&&fd.barresX[0].espacement)||20)+1):iv((fd.barresX[0]||{}).nb||5);
+    // nb barres X = nb/ml * Ly (total sur largeur)
+    // nb barres Y = nb/ml * Lx (total sur longueur)
+    var nbBarX=ly>0?Math.ceil(ly):iv((fd.barresX[0]||{}).nb||5);
+    var nbBarY=lx>0?Math.ceil(lx):iv((fd.barresY[0]||{}).nb||5);
+    var resX=calcBarres(fd.barresX,lx,nbBarX*nb);
+    var resY=calcBarres(fd.barresY,ly,nbBarY*nb);
+    var elX=document.getElementById('frl-da-x-'+idx);
+    var elY=document.getElementById('frl-da-y-'+idx);
+    var elTot=document.getElementById('frl-da-'+idx);
+    if(elX) elX.innerHTML=barresHTML(resX);
+    if(elY) elY.innerHTML=barresHTML(resY);
+    var pdTot=resX.pdT+resY.pdT;
+    var nb55Tot=resX.nb55Tot+resY.nb55Tot;
+    var lgTot=resX.lgT+resY.lgT;
+    // BAEL dalle pleine : As_min = 0,8 cm2/ml par direction
+    var asMinBael=0.8;
+    var baelX=resX.asT>0&&resX.asT/lx>=asMinBael;
+    var baelY=resY.asT>0&&resY.asT/ly>=asMinBael;
+    if(elTot){
+      elTot.innerHTML=
+        '<div class="ferr-sep"></div>'+
+        '<div style="font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700;text-transform:uppercase;margin:6px 0;">Total X + Y</div>'+
+        rrowG('Nb total barres X + Y',resX.detail.reduce(function(s,d){return s+d.n;},0)+resY.detail.reduce(function(s,d){return s+d.n;},0),'barres',0)+
+        rrowP('Long. totale acier (X+Y)',lgTot,'ml',2)+
+        '<div class="rrow rb"><span class="rl">Nb barres de 5,5m total (X+Y)</span><span class="rv">'+nb55Tot+'<span class="ru"> u</span></span></div>'+
+        rrowP('Poids total acier dalle',pdTot,'kg',2)+
+        '<div style="font-size:10px;padding:4px 8px;color:'+(baelX&&baelY?'var(--green)':'var(--orange)')+';">'+
+          (baelX&&baelY?'✓ BAEL OK (As min 0,8 cm2/ml)':'⚠ BAEL: As min = 0,8 cm2/ml par direction')+
+        '</div>';
+    }
+    fd._res={type:'pleine',descX:resX.desc.join('+'),descY:resY.desc.join('+'),orderX:resX.order,orderY:resY.order,pdX:resX.pdT,pdY:resY.pdT,pdTot:pdTot,nb55X:resX.nb55Tot,nb55Y:resY.nb55Tot};
+
+  } else {
+    // Hourdi
+    var espP=fv(fd.espPoutrelles)||60; // cm entre poutrelles (axe a axe)
+    // Nb poutrelles = ceil(Ly / espacement) + 1
+    var nbP=ly>0?Math.ceil(ly*100/espP)+1:0;
+    // Nb hourdi : hourdi 60x40cm, longueur Lx, entre les poutrelles
+    // Espaces entre poutrelles = nbP-1
+    // Hourdi par rangee = ceil(Lx / 0.60)
+    // Nb rangees = nbP-1 (une entre chaque paire de poutrelles)
+    var nbHourdiRangee=lx>0?Math.ceil(lx/0.60):0;
+    var nbRangees=nbP>1?nbP-1:0;
+    var nbHourdiTot=nbHourdiRangee*nbRangees*nb;
+    // Ferraillage poutrelles : longueur=Lx, nb total = nbP * nb dalles
+    var resP=calcBarres(fd.barresPoutrelle,lx,nbP*nb);
+    // Dalle compression
+    var resC=calcBarres(fd.barresComp,lx,nb*Math.ceil(ly||1));
+    var elP=document.getElementById('frl-da-p-'+idx);
+    var elC=document.getElementById('frl-da-c-'+idx);
+    var elTot2=document.getElementById('frl-da-'+idx);
+    if(elP){
+      if(nbP>0){
+        elP.innerHTML=
+          '<div class="rrow rg" style="border-left-color:var(--gold);"><span class="rl">Nb poutrelles calculees</span><span class="rv" style="color:var(--gold);">'+nbP+'<span class="ru" style="color:var(--gold);"> u</span></span></div>'+
+          '<div class="rrow rg" style="border-left-color:var(--orange);"><span class="rl">Nb hourdi (60x40cm)</span><span class="rv" style="color:var(--orange);">'+nbHourdiTot+'<span class="ru" style="color:var(--orange);"> u</span></span></div>'+
+          barresHTML(resP);
+      } else {
+        elP.innerHTML='<div class="rrow rgr"><span class="rl">Poutrelles</span><span class="rv" style="font-size:11px;color:var(--grey);">Renseignez les dimensions de la dalle</span></div>';
+      }
+    }
+    if(elC) elC.innerHTML=barresHTML(resC);
+    var pdTot2=(resP.pdT||0)+(resC.pdT||0);
+    if(elTot2){
+      elTot2.innerHTML=
+        (nbHourdiTot>0?'<div class="rrow rg" style="border-left-color:var(--orange);"><span class="rl">Nb hourdi total a commander</span><span class="rv" style="color:var(--orange);">'+nbHourdiTot+'<span class="ru" style="color:var(--orange);"> u</span></span></div>':'') +
+        (pdTot2>0?rrowG('Poids total acier dalle hourdi',pdTot2,'kg',1):'');
+    }
+    fd._res={type:'hourdi',descP:resP.desc.join('+'),descC:resC.desc.join('+'),orderP:resP.order,orderC:resC.order,
+      pdP:resP.pdT,pdC2:resC.pdT,pdTot:pdTot2,nbP:nbP,nbHourdi:nbHourdiTot,nb55P:resP.nb55Tot,nb55C:resC.nb55Tot};
+  }
+}
+
+// ─── bindFerraillage ───
+function bindFerraillage(container,px,geomFn){
+  function onchg(inp){
+    var idx=parseInt(inp.dataset.i,10);
+    if(!ferrState[px]) return;
+    initFerr(px,idx);
+    var fd=ferrState[px][idx];
+    var k=parseInt(inp.dataset.k||0,10);
+    var cls=inp.className;
+    if(cls.indexOf('fb-nb')>=0||cls.indexOf(' fb ')>=0||(cls.split(' ').indexOf('fb-nb')>=0)){/* handled below */}
+    // Barres generiques (PPE)
+    if(px!=='fo'&&px!=='da'){
+      if(inp.classList.contains('fb-nb')||inp.classList.contains('fb')){
+        // handled by class check below
+      }
+      if(inp.classList.contains('fesp')) fd.esp=inp.value;
+      if(inp.classList.contains('fenr')) fd.enr=inp.value;
+      if(inp.classList.contains('fdc'))  fd.dc=inp.value;
+      if(inp.classList.contains('fdcnu')) fd.dcNuance=inp.value;
+      if(inp.classList.contains('fde'))  fd.de=inp.value;
+      if(inp.classList.contains('fdenu')) fd.deNuance=inp.value;
+    }
+    // Semelles
+    if(px==='fo'){
+      if(inp.classList.contains('fbx-nb')) fd.barresX[k].nb=inp.value;
+      if(inp.classList.contains('fbx-dm')) fd.barresX[k].diam=inp.value;
+      if(inp.classList.contains('fbx-nu')) fd.barresX[k].nuance=inp.value;
+      if(inp.classList.contains('fby-nb')) fd.barresY[k].nb=inp.value;
+      if(inp.classList.contains('fby-dm')) fd.barresY[k].diam=inp.value;
+      if(inp.classList.contains('fby-nu')) fd.barresY[k].nuance=inp.value;
+      if(inp.classList.contains('fenr'))   fd.enr=inp.value;
+    }
+    // Dalles
+    if(px==='da'){
+      if(inp.classList.contains('fbx-nb')) fd.barresX[k].nb=inp.value;
+      if(inp.classList.contains('fbx-dm')) fd.barresX[k].diam=inp.value;
+      if(inp.classList.contains('fbx-nu')) fd.barresX[k].nuance=inp.value;
+      if(inp.classList.contains('fby-nb')) fd.barresY[k].nb=inp.value;
+      if(inp.classList.contains('fby-dm')) fd.barresY[k].diam=inp.value;
+      if(inp.classList.contains('fby-nu')) fd.barresY[k].nuance=inp.value;
+      if(inp.classList.contains('fbp-nb')) fd.barresPoutrelle[k].nb=inp.value;
+      if(inp.classList.contains('fbp-dm')) fd.barresPoutrelle[k].diam=inp.value;
+      if(inp.classList.contains('fbp-nu')) fd.barresPoutrelle[k].nuance=inp.value;
+      if(inp.classList.contains('fbc-nb')) fd.barresComp[k].nb=inp.value;
+      if(inp.classList.contains('fbc-dm')) fd.barresComp[k].diam=inp.value;
+      if(inp.classList.contains('fbc-nu')) fd.barresComp[k].nuance=inp.value;
+      if(inp.classList.contains('fesp-p'))  fd.espPoutrelles=inp.value;
+      if(inp.classList.contains('fpb'))      fd.poutrelleLarg=inp.value;
+      if(inp.classList.contains('fph'))      fd.poutrellHaut=inp.value;
+      if(inp.classList.contains('fenr'))    fd.enr=inp.value;
+      if(inp.classList.contains('fepcomp')) fd.epaisseurComp=inp.value;
+    }
+    // Escaliers
+    if(px==='es'){
+      if(inp.classList.contains('fep-nb')) fd.barresPrinc[k].nb=inp.value;
+      if(inp.classList.contains('fep-dm')) fd.barresPrinc[k].diam=inp.value;
+      if(inp.classList.contains('fep-nu')) fd.barresPrinc[k].nuance=inp.value;
+      if(inp.classList.contains('fer-nb')) fd.barresRep[k].nb=inp.value;
+      if(inp.classList.contains('fer-dm')) fd.barresRep[k].diam=inp.value;
+      if(inp.classList.contains('fer-nu')) fd.barresRep[k].nuance=inp.value;
+    }
+    // PPE barres
+    if(px!=='fo'&&px!=='da'){
+      if(inp.classList.contains('fb-nb')) fd.barres[k].nb=inp.value;
+      if(inp.classList.contains('fb-dm')) fd.barres[k].diam=inp.value;
+      if(inp.classList.contains('fb-nu')) fd.barres[k].nuance=inp.value;
+    }
+    updFerr(px,idx,geomFn(idx));
+    save();
+  }
+
+  // Bind all inputs
+  var allInps=['fb-nb','fb-dm','fb-nu','fbx-nb','fbx-dm','fbx-nu','fby-nb','fby-dm','fby-nu',
+               'fbp-nb','fbp-dm','fbp-nu','fbc-nb','fbc-dm','fbc-nu',
+               'fep-nb','fep-dm','fep-nu','fer-nb','fer-dm','fer-nu',
+               'fesp','fesp-p','fesp-e','fenr','fdc','fdcnu','fde','fdenu','fpb','fph','fepcomp',
+               'fes-e','fes-fc','fes-fe','fes-q'];
+  allInps.forEach(function(cls){
+    qa('.'+cls,container).forEach(function(inp){
+      inp.addEventListener('input',function(){onchg(inp);});
+      inp.addEventListener('change',function(){onchg(inp);});
+    });
+  });
+
+  // Checkbox cadres
+  qa('.fetr-chk',container).forEach(function(chk){
+    chk.addEventListener('change',function(){
+      var idx=parseInt(chk.dataset.i,10);
+      initFerr(px,idx);
+      ferrState[px][idx].avecEtriers=chk.checked;
+      var wrap=document.getElementById('fetr-wrap-'+px+'-'+idx);
+      if(wrap) wrap.style.display=chk.checked?'':'none';
+      updFerr(px,idx,geomFn(idx));save();
+    });
+  });
+
+  // Toggle type dalle
+  qa('.fda-type',container).forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var idx=parseInt(btn.dataset.i,10);
+      initFerr('da',idx);
+      ferrState['da'][idx].typeDalle=btn.dataset.t;
+      // Re-render this element's ferr panel
+      var box=container.querySelector('[data-px="da"][data-i="'+idx+'"].bfa');
+      var fbx=container.querySelector('#fda-pleine-'+idx);
+      var fhx=container.querySelector('#fda-hourdi-'+idx);
+      qa('.fda-type[data-i="'+idx+'"]',container).forEach(function(b){b.classList.toggle('active',b.dataset.t===btn.dataset.t);});
+      if(fbx) fbx.style.display=btn.dataset.t==='pleine'?'':'none';
+      if(fhx) fhx.style.display=btn.dataset.t==='hourdi'?'':'none';
+      updFerr('da',idx,geomFn(idx));save();
+    });
+  });
+
+  // Add row buttons
+  function addRow(arr,cls,listId,px2,idx,geomFn2){
+    arr.push({nb:'2',diam:'12',nuance:'HA'});
+    var el=document.getElementById(listId);
+    if(el) el.innerHTML=rowBarresHTML(arr,cls,px2,idx);
+    rebindRows(el,arr,cls,px2,idx,geomFn2);
+    updFerr(px2,idx,geomFn2(idx));
+  }
+
+  qa('.fadd',container).forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var idx=parseInt(btn.dataset.i,10); initFerr(px,idx);
+      addRow(ferrState[px][idx].barres,'fb','frws-'+px+'-'+idx,px,idx,geomFn);
+    });
+  });
+  qa('.fadd-ep',container).forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var idx=parseInt(btn.dataset.i,10); initFerr('es',idx);
+      if(!ferrState['es'][idx].barresPrinc) ferrState['es'][idx].barresPrinc=[];
+      addRow(ferrState['es'][idx].barresPrinc,'fep','frws-es-p-'+idx,'es',idx,geomFn);
+    });
+  });
+  qa('.fadd-er',container).forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var idx=parseInt(btn.dataset.i,10); initFerr('es',idx);
+      if(!ferrState['es'][idx].barresRep) ferrState['es'][idx].barresRep=[];
+      addRow(ferrState['es'][idx].barresRep,'fer','frws-es-r-'+idx,'es',idx,geomFn);
+    });
+  });
+  qa('.fadd-x',container).forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var idx=parseInt(btn.dataset.i,10),p=btn.dataset.px; initFerr(p,idx);
+      var arr=ferrState[p][idx].barresX;
+      addRow(arr,'fbx','frws-'+p+'-x-'+idx,p,idx,geomFn);
+    });
+  });
+  qa('.fadd-y',container).forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var idx=parseInt(btn.dataset.i,10),p=btn.dataset.px; initFerr(p,idx);
+      var arr=ferrState[p][idx].barresY;
+      addRow(arr,'fby','frws-'+p+'-y-'+idx,p,idx,geomFn);
+    });
+  });
+  qa('.fadd-p',container).forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var idx=parseInt(btn.dataset.i,10); initFerr('da',idx);
+      addRow(ferrState['da'][idx].barresPoutrelle,'fbp','frws-da-p-'+idx,'da',idx,geomFn);
+    });
+  });
+  qa('.fadd-c',container).forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var idx=parseInt(btn.dataset.i,10); initFerr('da',idx);
+      addRow(ferrState['da'][idx].barresComp,'fbc','frws-da-c-'+idx,'da',idx,geomFn);
+    });
+  });
+
+  // Del row buttons - bind all del classes
+  ['fb-del','fbx-del','fby-del','fbp-del','fbc-del'].forEach(function(cls){
+    qa('.'+cls,container).forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var idx=parseInt(btn.dataset.i,10),k=parseInt(btn.dataset.k,10);
+        var arrMap={
+          'fb-del':[ferrState[px][idx].barres,'fb','frws-'+px+'-'+idx],
+          'fbx-del':px==='fo'?[ferrState.fo[idx].barresX,'fbx','frws-fo-x-'+idx]:[ferrState.da[idx].barresX,'fbx','frws-da-x-'+idx],
+          'fby-del':px==='fo'?[ferrState.fo[idx].barresY,'fby','frws-fo-y-'+idx]:[ferrState.da[idx].barresY,'fby','frws-da-y-'+idx],
+          'fbp-del':[ferrState.da[idx].barresPoutrelle,'fbp','frws-da-p-'+idx],
+          'fbc-del':[ferrState.da[idx].barresComp,'fbc','frws-da-c-'+idx]
+        };
+        var m=arrMap[cls];if(!m||!m[0]||m[0].length<=1)return;
+        m[0].splice(k,1);
+        var el=document.getElementById(m[2]);
+        if(el){el.innerHTML=rowBarresHTML(m[0],m[1],px,idx);rebindRows(el,m[0],m[1],px,idx,geomFn);}
+        updFerr(px,idx,geomFn(idx));
+      });
+    });
+  });
+
+  // Add to devis detaille
+  qa('.bfa',container).forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var idx=parseInt(btn.dataset.i,10),fd=ferrState[px][idx];
+      if(!fd||!fd._res){alert('Renseignez les barres et dimensions de l element.');return;}
+      var r=fd._res;
+      if(px==='fo'){
+        if(r.pdX>0) addToDetail({desc:'Acier X '+r.descX+' - Semelle '+(idx+1),diam:r.descX,lgUnit:LG_STD,nb:r.nb55X,lgTot:0,poids:r.pdX,section:'Fondations',tokens:r.orderX||[]});
+        if(r.pdY>0) addToDetail({desc:'Acier Y '+r.descY+' - Semelle '+(idx+1),diam:r.descY,lgUnit:LG_STD,nb:r.nb55Y,lgTot:0,poids:r.pdY,section:'Fondations',tokens:r.orderY||[]});
+      } else if(px==='da'){
+        if(r.type==='pleine'){
+          if(r.pdX>0) addToDetail({desc:'Acier X '+r.descX+' - Dalle '+(idx+1),diam:r.descX,lgUnit:LG_STD,nb:0,lgTot:0,poids:r.pdX,section:'Dalles',tokens:r.orderX||[]});
+          if(r.pdY>0) addToDetail({desc:'Acier Y '+r.descY+' - Dalle '+(idx+1),diam:r.descY,lgUnit:LG_STD,nb:0,lgTot:0,poids:r.pdY,section:'Dalles',tokens:r.orderY||[]});
+        } else {
+          if(r.pdP>0) addToDetail({desc:'Poutrelles '+r.descP+' - Dalle '+(idx+1),diam:r.descP,lgUnit:LG_STD,nb:0,lgTot:0,poids:r.pdP,section:'Dalles',tokens:r.orderP||[]});
+          if(r.pdC2>0) addToDetail({desc:'Dalle compression '+r.descC+' - Dalle '+(idx+1),diam:r.descC,lgUnit:LG_STD,nb:0,lgTot:0,poids:r.pdC2,section:'Dalles',tokens:r.orderC||[]});
+        }
+      } else {
+        if(px==='es'){
+          if(r.pdPrinc>0) addToDetail({desc:'Barres princ. '+r.descPrinc+' - Escalier '+(idx+1),diam:r.descPrinc,lgUnit:LG_STD,nb:r.nb55Princ,lgTot:r.lgPrinc,poids:r.pdPrinc,section:'Escaliers',tokens:r.orderPrinc||[]});
+          if(r.pdRep>0)   addToDetail({desc:'Barres rep. '+r.descRep+' - Escalier '+(idx+1),diam:r.descRep,lgUnit:LG_STD,nb:r.nb55Rep,lgTot:r.lgRep,poids:r.pdRep,section:'Escaliers',tokens:r.orderRep||[]});
+        } else {
+          var secLbl = px==='pt'?'Poteaux':'Poutres';
+          if(r.pdL>0) addToDetail({desc:r.desc+' - '+px.toUpperCase()+(idx+1),diam:r.desc,lgUnit:LG_STD,nb:r.nb55L,lgTot:r.lgT,poids:r.pdL,section:secLbl,tokens:r.order||[]});
+          if(r.cadre&&r.cadre.poids>0) addToDetail({desc:'Cadres '+r.cadre.nuance+r.cadre.dc+' esp.'+r.cadre.esp+'cm - '+px.toUpperCase()+(idx+1),diam:r.cadre.nuance+r.cadre.dc,lgUnit:r.cadre.lgUn,nb:r.cadre.nb55,lgTot:r.cadre.lgTot,poids:r.cadre.poids,section:secLbl,tokens:[r.cadre.nb55+r.cadre.nuance+r.cadre.dc]});
+          if(r.etrier&&r.etrier.poids>0) addToDetail({desc:'Etriers '+r.etrier.nuance+r.etrier.dc+' esp.'+r.etrier.esp+'cm - '+px.toUpperCase()+(idx+1),diam:r.etrier.nuance+r.etrier.dc,lgUnit:r.etrier.lgUn,nb:r.etrier.nb55,lgTot:r.etrier.lgTot,poids:r.etrier.poids,section:secLbl,tokens:[r.etrier.nb55+r.etrier.nuance+r.etrier.dc]});
+        }
+      }
+    });
+  });
+
+  // Init display
+  qa('.bfa',container).forEach(function(btn){
+    var idx=parseInt(btn.dataset.i,10);
+    initFerr(px,idx);
+    updFerr(px,idx,geomFn(idx));
+  });
+}
+
+function rebindRows(el,arr,cls,px,idx,geomFn){
+  if(!el)return;
+  qa('.'+cls+'-nb,.'+cls+'-dm,.'+cls+'-nu',el).forEach(function(inp){
+    inp.addEventListener('input',function(){
+      var k=parseInt(inp.dataset.k,10);
+      if(inp.classList.contains(cls+'-nb')) arr[k].nb=inp.value;
+      if(inp.classList.contains(cls+'-dm')) arr[k].diam=inp.value;
+      if(inp.classList.contains(cls+'-nu')) arr[k].nuance=inp.value;
+      updFerr(px,idx,geomFn(idx));save();
+    });
+    inp.addEventListener('change',function(){
+      var k=parseInt(inp.dataset.k,10);
+      if(inp.classList.contains(cls+'-nb')) arr[k].nb=inp.value;
+      if(inp.classList.contains(cls+'-dm')) arr[k].diam=inp.value;
+      if(inp.classList.contains(cls+'-nu')) arr[k].nuance=inp.value;
+      updFerr(px,idx,geomFn(idx));save();
+    });
+  });
+  qa('.'+cls+'-del',el).forEach(function(b){
+    b.addEventListener('click',function(){
+      var k=parseInt(b.dataset.k,10);
+      if(arr.length<=1)return;
+      arr.splice(k,1);
+      el.innerHTML=rowBarresHTML(arr,cls,px,idx);
+      rebindRows(el,arr,cls,px,idx,geomFn);
+      updFerr(px,idx,geomFn(idx));
+    });
+  });
+}
+
+// ===== PANEL HELPER =====
+function makePanel(px, i, u0) {
+  var us = ['m3','m2','ml','u','kg','T','forfait'];
+  var opts = '';
+  for (var k=0; k<us.length; k++) opts += '<option' + (us[k]===u0?' selected':'') + '>' + us[k] + '</option>';
+  return '<div class="apanel"><div class="apanel-t">+ Ajouter au devis</div>' +
+    '<div class="g2">' +
+    '<div class="field"><label>Designation</label><input type="text" class="' + px + '-des" data-i="' + i + '" placeholder="Description..."/></div>' +
+    '<div class="field"><label>Unite</label><select class="' + px + '-uni" data-i="' + i + '">' + opts + '</select></div>' +
+    '</div>' +
+    '<div class="field"><label>Prix unitaire <span class="unit g ' + px + '-pl" data-i="' + i + '">(' + u0 + ')</span></label>' +
+    '<input type="number" class="' + px + '-pr" data-i="' + i + '" placeholder="0"/></div>' +
+    '<button class="btn-aj ' + px + '-aj" data-i="' + i + '">+ Ajouter au devis</button>' +
+    '</div>';
+}
+
+var PANEL_GETTERS = {};
+function qtyForUnit(info, u) {
+  var q = null;
+  if (u==='m3')     q = info.qM3 || info.qM2;
+  else if (u==='m2') q = info.qM2 || info.qM3;
+  else if (u==='u')  q = info.qU;
+  else if (u==='kg') q = info.qKg;
+  else if (u==='ml') q = info.qML || info.qM3;
+  else if (u==='T')  q = info.qKg ? info.qKg/1000 : null;
+  else if (u==='forfait') q = 1;
+  if (!q) q = info.qM3 || info.qM2 || info.qU || info.qKg || null;
+  return q;
+}
+function syncAllLiveDevis() {
+  var changed=false;
+  for (var m=0;m<devisLignes.length;m++){
+    var L=devisLignes[m];
+    if (!L.src) continue;
+    var getFn = PANEL_GETTERS[L.src.px];
+    if (!getFn) continue;
+    var info = getFn(L.src.i);
+    if (!info) continue;
+    var q = qtyForUnit(info, L.src.unit);
+    if (q && q>0 && Math.abs(q-(L.qte||0))>1e-9) { L.qte=q; changed=true; }
+  }
+  if (changed) { renderDevis(); updateBadge(); }
+}
+function bindPanel(px, container, getFn) {
+  PANEL_GETTERS[px] = getFn;
+  qa('.' + px + '-uni', container).forEach(function(sel) {
+    sel.addEventListener('change', function() {
+      var pl = container.querySelector('.' + px + '-pl[data-i="' + sel.dataset.i + '"]');
+      if (pl) pl.textContent = '(' + sel.value + ')';
+    });
+  });
+  qa('.' + px + '-aj', container).forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var i = parseInt(btn.dataset.i, 10);
+      var info = getFn(i);
+      if (!info) { alert('Remplissez tous les champs.'); return; }
+      var sel = container.querySelector('.' + px + '-uni[data-i="' + i + '"]');
+      var desEl = container.querySelector('.' + px + '-des[data-i="' + i + '"]');
+      var prEl = container.querySelector('.' + px + '-pr[data-i="' + i + '"]');
+      var u = sel ? sel.value : 'u';
+      var des = desEl ? desEl.value : '';
+      var prix = prEl ? fv(prEl.value) : 0;
+      var q = qtyForUnit(info, u);
+      if (!q || q <= 0) { alert('Quantite nulle. Verifiez vos donnees.'); return; }
+      addToDevis({cat:info.cat, desc:des||info.desc, unite:u, qte:q, pu:prix, src:{px:px,i:i,unit:u}});
+    });
+  });
+}
+
+var BA_PX = {'pt':1,'pu':1,'da':1,'fo':1,'es':1};
+function blockHTML(i, total, head, res, px, u0, withFerr) {
+  var rm = total > 1 ? '<button class="block-rm btn-rm" data-i="' + i + '">Supprimer</button>' : '';
+  var ferr = withFerr ? makeFerraillagePanel(px, i) : '';
+  var bodyId = 'block-body-'+px+'-'+i;
+  // Desktop: two-column grid inside body
+  var desktopGrid = '<div class="type-grid">' +
+    '<div class="type-inputs">' + head + makePanel(px, i, u0) + '</div>' +
+    '<div class="type-results-col"><div class="results">' + res + '</div>' + (ferr||'') + '</div>' +
+    '</div>';
+  var openIt = (total <= 1) || (i === total - 1);
+  return '<div class="type-block">' +
+    '<div class="block-header'+(openIt?' open':'')+'" data-body="'+bodyId+'" onclick="toggleBlock(this)">' +
+      '<div class="block-header-left">' +
+        '<span class="block-num">'+px.toUpperCase()+' '+(i+1)+'</span>' +
+        '<span class="block-summary" id="block-sum-'+px+'-'+i+'">Renseigner les dimensions</span>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;gap:8px;">' + rm + '<span class="block-toggle">&#9660;</span></div>' +
+    '</div>' +
+    '<div class="block-body'+(openIt?' open':'')+'" id="'+bodyId+'">' + desktopGrid + '</div>' +
+    '</div>';
+}
+
+function toggleBlock(hdr) {
+  var bodyId = hdr.dataset.body;
+  var body = document.getElementById(bodyId);
+  if (!body) return;
+  var isOpen = body.classList.contains('open');
+  hdr.classList.toggle('open', !isOpen);
+  body.classList.toggle('open', !isOpen);
+}
+
+function rr(cls, lbl, id, u) {
+  return '<div class="rrow ' + cls + '" id="' + id + '"><span class="rl">' + lbl + '</span><span class="rv">--<span class="ru"> ' + u + '</span></span></div>';
+}
+
+function updateTot(key, fnV, fnS, boxId) {
+  var box = g(boxId);
+  if (!box) return;
+  if (state[key].length < 2) { box.classList.add('hidden'); return; }
+  var sv=0, ss=0;
+  for (var i=0; i<state[key].length; i++) { sv += fnV(state[key][i])||0; ss += fnS(state[key][i])||0; }
+  box.classList.remove('hidden');
+  box.innerHTML = '<div class="total-box-t">Totaux cumules</div>' +
+    '<div class="rrow rb"><span class="rl">Volume total</span><span class="rv">' + fmt(sv) + '<span class="ru"> m3</span></span></div>' +
+    (ss ? '<div class="rrow rb"><span class="rl">Surface totale</span><span class="rv">' + fmt(ss) + '<span class="ru"> m2</span></span></div>' : '');
+}
+
+// ===== POTEAUX =====
+function renderPoteaux() {
+  var c = g('poteaux-list'); c.innerHTML = '';
+  for (var i=0; i<state.poteaux.length; i++) {
+    (function(idx) {
+      var t = state.poteaux[idx], r = cPoteau(t);
+      var head = '<div class="tog-grp">' +
+        '<button class="tog' + (t.shape==='rect'?' active':'') + '" data-s="rect" data-i="' + idx + '">Rectangulaire</button>' +
+        '<button class="tog' + (t.shape==='circ'?' active':'') + '" data-s="circ" data-i="' + idx + '">Circulaire</button>' +
+        '</div><div class="g2">' +
+        '<div class="field"><label>' + (t.shape==='rect'?'Largeur b':'Diam. d') + ' <span class="unit">(cm)</span></label>' +
+        '<input type="number" data-f="b" data-i="' + idx + '" value="' + t.b + '" placeholder="0"/></div>' +
+        (t.shape==='rect' ? '<div class="field"><label>Hauteur h <span class="unit">(cm)</span></label><input type="number" data-f="h" data-i="' + idx + '" value="' + t.h + '" placeholder="0"/></div>' : '') +
+        '<div class="field"><label>Hauteur L <span class="unit">(m)</span></label><input type="number" data-f="l" data-i="' + idx + '" value="' + t.l + '" placeholder="0"/></div>' +
+        '<div class="field"><label>Nombre</label><input type="number" data-f="n" data-i="' + idx + '" value="' + t.n + '" placeholder="1"/></div></div>';
+      var res = rr('rg','Section','pt-sec-'+idx,'m2') + rr('rg','Volume beton','pt-vol-'+idx,'m3') + rr('rg','Coffrage','pt-cof-'+idx,'m2');
+      var div = document.createElement('div');
+      div.innerHTML = blockHTML(idx, state.poteaux.length, head, res, 'pt', 'm3', true);
+      c.appendChild(div);
+      setRV('pt-sec-'+idx, r.sec, 'm2'); setRV('pt-vol-'+idx, r.vol, 'm3'); setRV('pt-cof-'+idx, r.cof, 'm2');
+    })(i);
+  }
+  updateTot('poteaux', function(t){return cPoteau(t).vol;}, function(t){return cPoteau(t).cof;}, 'poteaux-total');
+  qa('.btn-rm', c).forEach(function(b) { b.addEventListener('click', function() { state.poteaux.splice(parseInt(b.dataset.i,10),1); renderPoteaux(); }); });
+  qa('.tog', c).forEach(function(b) { b.addEventListener('click', function() { state.poteaux[parseInt(b.dataset.i,10)].shape=b.dataset.s; renderPoteaux(); }); });
+  qa('input[data-f]', c).forEach(function(inp) {
+    inp.addEventListener('input', function() {
+      var idx = parseInt(inp.dataset.i, 10);
+      state.poteaux[idx][inp.dataset.f] = inp.value;
+      var r = cPoteau(state.poteaux[idx]);
+      setRV('pt-sec-'+idx,r.sec,'m2'); setRV('pt-vol-'+idx,r.vol,'m3'); setRV('pt-cof-'+idx,r.cof,'m2');
+      updateTot('poteaux',function(t){return cPoteau(t).vol;},function(t){return cPoteau(t).cof;},'poteaux-total');
+      var tPt=state.poteaux[idx];
+      updFerr('pt',idx,{longueur:fv(tPt.l),nb:iv(tPt.n),larg:fv(tPt.b),haut:tPt.shape==='circ'?fv(tPt.b):fv(tPt.h)});
+      var rPt=cPoteau(tPt);
+      updateBlockSummary('pt',idx,(tPt.b?tPt.b+'&times;'+(tPt.shape==='rect'?tPt.h:tPt.b)+'cm':'--')+' L='+tPt.l+'m &times;'+tPt.n+(rPt.vol?' <span class="hi">'+fmt(rPt.vol)+' m3</span>':''));
+      save();
+    });
+  });
+  bindFerraillage(c, 'pt', function(idx) {
+    var t=state.poteaux[idx], b=fv(t.b), h=fv(t.h), l=fv(t.l), n=iv(t.n);
+    if(!b||!l) return null;
+    return {longueur:l, nb:n, larg:b, haut:(t.shape==='circ'?b:h)};
+  });
+  bindPanel('pt', c, function(idx) {
+    var r = cPoteau(state.poteaux[idx]); if (!r.vol) return null;
+    var t = state.poteaux[idx];
+    return {cat:'Poteaux', desc:'Poteau '+(t.shape==='rect'?t.b+'x'+t.h+'cm':'D='+t.b+'cm')+' H='+t.l+'m x'+t.n, qM3:r.vol, qM2:r.cof};
+  });
+}
+g('btn-add-poteau').addEventListener('click', function() { state.poteaux.push({shape:'rect',b:'',h:'',l:'',n:'1'}); renderPoteaux(); });
+
+// ===== POUTRES =====
+function renderPoutres() {
+  var c = g('poutres-list'); c.innerHTML = '';
+  for (var i=0; i<state.poutres.length; i++) {
+    (function(idx) {
+      var t=state.poutres[idx], r=cPoutre(t);
+      var head = '<div class="g2">' +
+        '<div class="field"><label>Largeur b <span class="unit">(cm)</span></label><input type="number" data-f="b" data-i="'+idx+'" value="'+t.b+'" placeholder="0"/></div>' +
+        '<div class="field"><label>Hauteur h <span class="unit">(cm)</span></label><input type="number" data-f="h" data-i="'+idx+'" value="'+t.h+'" placeholder="0"/></div>' +
+        '<div class="field"><label>Longueur L <span class="unit">(m)</span></label><input type="number" data-f="l" data-i="'+idx+'" value="'+t.l+'" placeholder="0"/></div>' +
+        '<div class="field"><label>Nombre</label><input type="number" data-f="n" data-i="'+idx+'" value="'+t.n+'" placeholder="1"/></div></div>';
+      var res = rr('rg','Section','pu-sec-'+idx,'m2')+rr('rg','Volume beton','pu-vol-'+idx,'m3')+rr('rg','Coffrage 3 faces','pu-cof-'+idx,'m2');
+      var div=document.createElement('div');
+      div.innerHTML=blockHTML(idx,state.poutres.length,head,res,'pu','m3',true);
+      c.appendChild(div);
+      setRV('pu-sec-'+idx,r.sec,'m2'); setRV('pu-vol-'+idx,r.vol,'m3'); setRV('pu-cof-'+idx,r.cof,'m2');
+    })(i);
+  }
+  updateTot('poutres',function(t){return cPoutre(t).vol;},function(t){return cPoutre(t).cof;},'poutres-total');
+  qa('.btn-rm',c).forEach(function(b){b.addEventListener('click',function(){state.poutres.splice(parseInt(b.dataset.i,10),1);renderPoutres();});});
+  qa('input[data-f]',c).forEach(function(inp){
+    inp.addEventListener('input',function(){
+      var idx=parseInt(inp.dataset.i,10); state.poutres[idx][inp.dataset.f]=inp.value;
+      var r=cPoutre(state.poutres[idx]);
+      setRV('pu-sec-'+idx,r.sec,'m2'); setRV('pu-vol-'+idx,r.vol,'m3'); setRV('pu-cof-'+idx,r.cof,'m2');
+      var tPu=state.poutres[idx];
+      updateBlockSummary('pu',idx,(tPu.b?tPu.b+'&times;'+tPu.h+'cm':'--')+' L='+tPu.l+'m &times;'+tPu.n+(r.vol?' <span class="hi">'+fmt(r.vol)+' m3</span>':''));
+      updateTot('poutres',function(t){return cPoutre(t).vol;},function(t){return cPoutre(t).cof;},'poutres-total'); save();
+    });
+  });
+  bindFerraillage(c, 'pu', function(idx) {
+    var t=state.poutres[idx], b=fv(t.b), h=fv(t.h), l=fv(t.l), n=iv(t.n);
+    if(!b||!h||!l) return null;
+    return {longueur:l, nb:n, larg:b, haut:h};
+  });
+  bindPanel('pu',c,function(idx){
+    var r=cPoutre(state.poutres[idx]); if(!r.vol)return null; var t=state.poutres[idx];
+    return {cat:'Poutres',desc:'Poutre '+t.b+'x'+t.h+'cm L='+t.l+'m x'+t.n,qM3:r.vol,qM2:r.cof};
+  });
+}
+g('btn-add-poutre').addEventListener('click',function(){state.poutres.push({b:'',h:'',l:'',n:'1'});renderPoutres();});
+
+// ===== DALLES =====
+function renderDalles() {
+  var c=g('dalles-list'); c.innerHTML='';
+  for(var i=0;i<state.dalles.length;i++){
+    (function(idx){
+      var t=state.dalles[idx],r=cDalle(t);
+      var head='<div class="g2">'+
+        '<div class="field"><label>Longueur Lx <span class="unit">(m)</span></label><input type="number" data-f="lx" data-i="'+idx+'" value="'+t.lx+'" placeholder="0"/></div>'+
+        '<div class="field"><label>Largeur Ly <span class="unit">(m)</span></label><input type="number" data-f="ly" data-i="'+idx+'" value="'+t.ly+'" placeholder="0"/></div>'+
+        '<div class="field"><label>Epaisseur <span class="unit">(cm)</span></label><input type="number" data-f="ep" data-i="'+idx+'" value="'+t.ep+'" placeholder="0"/></div>'+
+        '<div class="field"><label>Nombre</label><input type="number" data-f="n" data-i="'+idx+'" value="'+t.n+'" placeholder="1"/></div></div>';
+      var res=rr('rg','Surface','da-sur-'+idx,'m2')+rr('rg','Volume beton','da-vol-'+idx,'m3')+rr('rg','Coffrage','da-cof-'+idx,'m2');
+      var div=document.createElement('div');
+      div.innerHTML=blockHTML(idx,state.dalles.length,head,res,'da','m3',true);
+      c.appendChild(div);
+      setRV('da-sur-'+idx,r.sur,'m2'); setRV('da-vol-'+idx,r.vol,'m3'); setRV('da-cof-'+idx,r.cof,'m2');
+    })(i);
+  }
+  updateTot('dalles',function(t){return cDalle(t).vol;},function(t){return cDalle(t).sur;},'dalles-total');
+  qa('.btn-rm',c).forEach(function(b){b.addEventListener('click',function(){state.dalles.splice(parseInt(b.dataset.i,10),1);renderDalles();});});
+  qa('input[data-f]',c).forEach(function(inp){
+    inp.addEventListener('input',function(){
+      var idx=parseInt(inp.dataset.i,10); state.dalles[idx][inp.dataset.f]=inp.value;
+      var r=cDalle(state.dalles[idx]);
+      setRV('da-sur-'+idx,r.sur,'m2'); setRV('da-vol-'+idx,r.vol,'m3'); setRV('da-cof-'+idx,r.cof,'m2');
+      var tDa=state.dalles[idx];
+      updateBlockSummary('da',idx,(tDa.lx?tDa.lx+'&times;'+tDa.ly+'m':'--')+' ep='+tDa.ep+'cm &times;'+tDa.n+(r.vol?' <span class="hi">'+fmt(r.vol)+' m3</span>':''));
+      updateTot('dalles',function(t){return cDalle(t).vol;},function(t){return cDalle(t).sur;},'dalles-total'); save();
+    });
+  });
+  bindFerraillage(c, 'da', function(idx) {
+    var t=state.dalles[idx], lx=fv(t.lx), ly=fv(t.ly), ep=fv(t.ep), n=iv(t.n);
+    if(!lx||!ly) return null;
+    return {longueur:lx, largeur:ly, nb:n, larg:lx*100, haut:ep};
+  });
+  bindPanel('da',c,function(idx){
+    var r=cDalle(state.dalles[idx]); if(!r.vol)return null; var t=state.dalles[idx];
+    return {cat:'Dalles',desc:'Dalle '+t.lx+'x'+t.ly+'m ep='+t.ep+'cm x'+t.n,qM3:r.vol,qM2:r.sur};
+  });
+}
+g('btn-add-dalle').addEventListener('click',function(){state.dalles.push({lx:'',ly:'',ep:'',n:'1'});renderDalles();});
+
+// ===== FONDATIONS =====
+function renderFondations() {
+  var c=g('fondations-list'); c.innerHTML='';
+  for(var i=0;i<state.fondations.length;i++){
+    (function(idx){
+      var t=state.fondations[idx], r=cFond(t);
+      var lb = t.type==='semelle' ? {a:'Cote A',b:'Cote B',bu:'m',n:true} :
+               t.type==='filante' ? {a:'Longueur',b:'Largeur',bu:'cm',n:true} :
+                                    {a:'Longueur',b:'Largeur',bu:'m',n:false};
+      var head='<div class="tog-grp">'+
+        '<button class="tog'+(t.type==='semelle'?' active':'')+'" data-t="semelle" data-i="'+idx+'">Semelle isolee</button>'+
+        '<button class="tog'+(t.type==='filante'?' active':'')+'" data-t="filante" data-i="'+idx+'">Filante</button>'+
+        '<button class="tog'+(t.type==='radier'?' active':'')+'" data-t="radier" data-i="'+idx+'">Radier</button>'+
+        '</div><div class="g2">'+
+        '<div class="field"><label>'+lb.a+' <span class="unit">(m)</span></label><input type="number" data-f="a" data-i="'+idx+'" value="'+t.a+'" placeholder="0"/></div>'+
+        '<div class="field"><label>'+lb.b+' <span class="unit">('+lb.bu+')</span></label><input type="number" data-f="b" data-i="'+idx+'" value="'+t.b+'" placeholder="0"/></div>'+
+        '<div class="field"><label>'+(t.type==='radier'?'Epaisseur':'Hauteur')+' <span class="unit">(cm)</span></label><input type="number" data-f="h" data-i="'+idx+'" value="'+t.h+'" placeholder="0"/></div>'+
+        (lb.n?'<div class="field"><label>Nombre</label><input type="number" data-f="n" data-i="'+idx+'" value="'+t.n+'" placeholder="1"/></div>':'')+
+        '</div>';
+      var res=rr('rg','Surface','fo-sur-'+idx,'m2')+rr('rg','Volume beton','fo-vol-'+idx,'m3')+
+        (t.type==='semelle'?rr('rg','Perimetre','fo-per-'+idx,'m'):'');
+      var div=document.createElement('div');
+      div.innerHTML=blockHTML(idx,state.fondations.length,head,res,'fo','m3',true);
+      c.appendChild(div);
+      setRV('fo-sur-'+idx,r.sur,'m2'); setRV('fo-vol-'+idx,r.vol,'m3');
+      if(t.type==='semelle') setRV('fo-per-'+idx,r.per,'m');
+    })(i);
+  }
+  updateTot('fondations',function(t){return cFond(t).vol;},function(t){return cFond(t).sur;},'fondations-total');
+  qa('.btn-rm',c).forEach(function(b){b.addEventListener('click',function(){state.fondations.splice(parseInt(b.dataset.i,10),1);renderFondations();});});
+  qa('.tog',c).forEach(function(b){b.addEventListener('click',function(){state.fondations[parseInt(b.dataset.i,10)].type=b.dataset.t;renderFondations();});});
+  qa('input[data-f]',c).forEach(function(inp){
+    inp.addEventListener('input',function(){
+      var idx=parseInt(inp.dataset.i,10); state.fondations[idx][inp.dataset.f]=inp.value;
+      var r=cFond(state.fondations[idx]);
+      setRV('fo-sur-'+idx,r.sur,'m2'); setRV('fo-vol-'+idx,r.vol,'m3');
+      if(state.fondations[idx].type==='semelle') setRV('fo-per-'+idx,r.per,'m');
+      var tFo=state.fondations[idx];
+      updateBlockSummary('fo',idx,(tFo.a?tFo.a+'&times;'+tFo.b:'--')+' h='+tFo.h+'cm &times;'+(tFo.n||1)+(r.vol?' <span class="hi">'+fmt(r.vol)+' m3</span>':''));
+      updateTot('fondations',function(t){return cFond(t).vol;},function(t){return cFond(t).sur;},'fondations-total'); save();
+    });
+  });
+  bindFerraillage(c, 'fo', function(idx) {
+    var t=state.fondations[idx], a=fv(t.a), b=fv(t.b), h=fv(t.h), n=iv(t.n);
+    if(!a||!b) return null;
+    return {longueur:a, largeur:t.type==='filante'?b/100:b, nb:n, larg:a*100, haut:h};
+  });
+  bindPanel('fo',c,function(idx){
+    var r=cFond(state.fondations[idx]); if(!r.vol)return null; var t=state.fondations[idx];
+    var tL={semelle:'Semelle',filante:'Filante',radier:'Radier'}[t.type];
+    return {cat:'Fondations',desc:tL+' '+t.a+'x'+t.b+' h='+t.h+'cm x'+t.n,qM3:r.vol,qM2:r.sur};
+  });
+}
+g('btn-add-fond').addEventListener('click',function(){state.fondations.push({type:'semelle',a:'',b:'',h:'',n:'1'});renderFondations();});
+
+// ===== ESCALIERS =====
+function renderEscaliers() {
+  var c=g('escaliers-list'); c.innerHTML='';
+  for(var i=0;i<state.escaliers.length;i++){
+    (function(idx){
+      var t=state.escaliers[idx], r=cEscalier(t);
+      var head='<div class="g2">'+
+        '<div class="field"><label>Largeur <span class="unit">(m)</span></label><input type="number" data-f="larg" data-i="'+idx+'" value="'+t.larg+'" placeholder="1.2"/></div>'+
+        '<div class="field"><label>Nb marches</label><input type="number" data-f="nm" data-i="'+idx+'" value="'+t.nm+'" placeholder="10"/></div>'+
+        '<div class="field"><label>Haut. marche <span class="unit">(cm)</span></label><input type="number" data-f="hm" data-i="'+idx+'" value="'+t.hm+'" placeholder="17"/></div>'+
+        '<div class="field"><label>Giron <span class="unit">(cm)</span></label><input type="number" data-f="gir" data-i="'+idx+'" value="'+t.gir+'" placeholder="28"/></div>'+
+        '<div class="field"><label>Nombre</label><input type="number" data-f="n" data-i="'+idx+'" value="'+t.n+'" placeholder="1"/></div>'+
+        '</div>';
+      var res=rr('rg','Haut. totale','es-ht-'+idx,'m')+rr('rg','Long. horiz.','es-lh-'+idx,'m')+
+        rr('rb','Long. rampe','es-lr-'+idx,'m')+rr('rg','Volume beton','es-vol-'+idx,'m3')+rr('rgr','Surface plan','es-sur-'+idx,'m2');
+      var div=document.createElement('div');
+      div.innerHTML=blockHTML(idx,state.escaliers.length,head,res,'es','m3',true);
+      c.appendChild(div);
+      if(r.vol){setRV('es-ht-'+idx,r.ht,'m');setRV('es-lh-'+idx,r.lh,'m');setRV('es-lr-'+idx,r.lr,'m');setRV('es-vol-'+idx,r.vol,'m3');setRV('es-sur-'+idx,r.sur,'m2');}
+    })(i);
+  }
+  updateTot('escaliers',function(t){return cEscalier(t).vol;},function(){return 0;},'escaliers-total');
+  qa('.btn-rm',c).forEach(function(b){b.addEventListener('click',function(){state.escaliers.splice(parseInt(b.dataset.i,10),1);renderEscaliers();});});
+  qa('input[data-f]',c).forEach(function(inp){
+    inp.addEventListener('input',function(){
+      var idx=parseInt(inp.dataset.i,10); state.escaliers[idx][inp.dataset.f]=inp.value;
+      var r=cEscalier(state.escaliers[idx]);
+      if(r.vol){setRV('es-ht-'+idx,r.ht,'m');setRV('es-lh-'+idx,r.lh,'m');setRV('es-lr-'+idx,r.lr,'m');setRV('es-vol-'+idx,r.vol,'m3');setRV('es-sur-'+idx,r.sur,'m2');}
+      var tEs=state.escaliers[idx];
+      updateBlockSummary('es',idx,(tEs.nm?tEs.nm+' marches':'--')+' L='+tEs.larg+'m &times;'+tEs.n+(r.vol?' <span class="hi">'+fmt(r.vol)+' m3</span>':''));
+      save();
+    });
+  });
+  bindFerraillage(c, 'es', function(idx) {
+    var t=state.escaliers[idx], larg=fv(t.larg), hm=fv(t.hm), nm=iv(t.nm), n=iv(t.n), gir=fv(t.gir);
+    if(!larg||!hm||!nm||!gir) return null;
+    var lHoriz=nm*gir/100;
+    var lVert=nm*hm/100;
+    return {longueur:lHoriz, lVert:lVert, nb:n, larg:larg*100, haut:15, nm:nm, hm:hm/100, gir:gir/100};
+  });
+  bindPanel('es',c,function(idx){
+    var r=cEscalier(state.escaliers[idx]); if(!r.vol)return null; var t=state.escaliers[idx];
+    return {cat:'Escaliers',desc:'Escalier '+t.nm+' marches L='+t.larg+'m x'+t.n,qM3:r.vol,qM2:r.sur,qU:iv(t.n)};
+  });
+}
+g('btn-add-escalier').addEventListener('click',function(){state.escaliers.push({larg:'',nm:'',hm:'',gir:'',n:'1'});renderEscaliers();});
+
+// ===== MURS =====
+function setMurMat(mat) {
+  murMat = mat;
+  g('mur-btn-brique').classList.toggle('active', mat==='brique');
+  g('mur-btn-beton').classList.toggle('active', mat==='beton');
+  g('mur-brique-p').style.display = mat==='brique' ? '' : 'none';
+  g('r-mur-vol').classList.toggle('hidden', mat==='brique');
+  g('r-mur-coff').classList.toggle('hidden', mat==='brique');
+  g('r-mur-brique').classList.toggle('hidden', mat==='beton');
+  g('r-mur-mortier').classList.toggle('hidden', mat==='beton');
+  var sel=g('mur-unite');
+  if(sel) sel.innerHTML = mat==='brique'?'<option>m2</option><option>u</option><option>m3</option>':'<option>m3</option><option>m2</option>';
+  var lbl=g('mur-prix-lbl');
+  if(lbl) lbl.textContent = mat==='brique'?'(m2)':'(m3)';
+  calcMurs();
+}
+function calcMurs() {
+  var hv=fv(g('mur-h').value), epv=fv(g('mur-ep').value), tB=0, tN=0;
+  for(var i=0;i<murRows.length;i++){
+    var lv=fv(murRows[i].lon), ouv=fv(murRows[i].ouv), sb=hv&&lv?lv*hv:0, sn=sb-ouv;
+    if(sn<0)sn=0; tB+=sb; tN+=sn;
+    var el=g('mn-'+i); if(el) el.textContent=sn>0?sn.toFixed(2):'--';
+  }
+  var vol=epv&&tN?tN*(epv/100):null, cof=tN?2*tN:null;
+  setRV('r-mur-brute',tB||null,'m2'); setRV('r-mur-nette',tN||null,'m2');
+  if(murMat==='beton'){setRV('r-mur-vol',vol,'m3'); setRV('r-mur-coff',cof||null,'m2');}
+  else {
+    var bl=fv(g('mur-bl').value)||20, bh=fv(g('mur-bh').value)||10, bj=fv(g('mur-bj').value)||1;
+    var nbB=tN>0&&epv>0?Math.ceil(tN/((bl+bj)/100*(bh+bj)/100)*1.05):null;
+    var elB=g('r-mur-brique'); if(elB) elB.querySelector('.rv').innerHTML=(nbB||'--')+'<span class="ru"> u</span>';
+    setRV('r-mur-mortier',vol?vol*0.15:null,'m3');
+  }
+}
+function renderMurRows() {
+  var tbody=g('murs-tbody'); tbody.innerHTML='';
+  for(var i=0;i<murRows.length;i++){
+    (function(idx){
+      var r=murRows[idx], tr=document.createElement('tr');
+      tr.innerHTML='<td><input class="mur-inp" data-i="'+idx+'" data-f="label" value="'+r.label+'" placeholder="Mur '+(idx+1)+'"/></td>'+
+        '<td><input type="number" class="mur-inp" data-i="'+idx+'" data-f="lon" value="'+r.lon+'" placeholder="0"/></td>'+
+        '<td><input type="number" class="mur-inp" data-i="'+idx+'" data-f="ouv" value="'+r.ouv+'" placeholder="0"/></td>'+
+        '<td><span class="mnette" id="mn-'+idx+'">--</span></td>'+
+        '<td><button class="btn-delmur" data-i="'+idx+'">x</button></td>';
+      tbody.appendChild(tr);
+    })(i);
+  }
+  qa('.mur-inp').forEach(function(inp){inp.addEventListener('input',function(){murRows[parseInt(inp.dataset.i,10)][inp.dataset.f]=inp.value;calcMurs();save();});});
+  qa('.btn-delmur').forEach(function(b){b.addEventListener('click',function(){if(murRows.length<=1)return;murRows.splice(parseInt(b.dataset.i,10),1);renderMurRows();calcMurs();});});
+}
+g('mur-btn-brique').addEventListener('click',function(){setMurMat('brique');});
+g('mur-btn-beton').addEventListener('click',function(){setMurMat('beton');});
+g('mur-h').addEventListener('input',function(){calcMurs();save();});
+g('mur-ep').addEventListener('input',function(){calcMurs();save();});
+g('mur-bl').addEventListener('input',function(){calcMurs();save();});
+g('mur-bh').addEventListener('input',function(){calcMurs();save();});
+g('mur-bj').addEventListener('input',function(){calcMurs();save();});
+g('btn-add-mur').addEventListener('click',function(){murRows.push({label:'',lon:'',ouv:''});renderMurRows();calcMurs();});
+g('mur-unite').addEventListener('change',function(){var lbl=g('mur-prix-lbl');if(lbl)lbl.textContent='('+this.value+')';});
+g('mur-btn-aj').addEventListener('click',function(){
+  var hv=fv(g('mur-h').value),epv=fv(g('mur-ep').value),tN=0;
+  for(var i=0;i<murRows.length;i++){var lv=fv(murRows[i].lon),ouv=fv(murRows[i].ouv),sb=hv&&lv?lv*hv:0,sn=sb-ouv;if(sn<0)sn=0;tN+=sn;}
+  var vol=epv&&tN?tN*(epv/100):null;
+  var u=g('mur-unite').value,d=g('mur-desig').value,p=fv(g('mur-prix').value);
+  var q=null,desc=d;
+  if(murMat==='brique'){
+    if(!tN){alert('Remplissez la hauteur et les longueurs.');return;}
+    var bl=fv(g('mur-bl').value)||20,bh=fv(g('mur-bh').value)||10,bj=fv(g('mur-bj').value)||1;
+    var nbB=Math.ceil(tN/((bl+bj)/100*(bh+bj)/100)*1.05);
+    if(u==='u')q=nbB; else if(u==='m3')q=vol?vol*0.15:null; else q=tN;
+    desc=d||'Maconnerie briques H='+g('mur-h').value+'m ep='+g('mur-ep').value+'cm';
+  } else {
+    if(!vol){alert('Remplissez tous les champs murs.');return;}
+    q=u==='m2'?2*tN:vol;
+    desc=d||'Murs beton H='+g('mur-h').value+'m ep='+g('mur-ep').value+'cm';
+  }
+  if(!q||q<=0){alert('Quantite nulle.');return;}
+  addToDevis({cat:'Murs / Voiles',desc:desc,unite:u,qte:q,pu:p});
+});
+
+// ===== REVETEMENT =====
+function renderRevetements() {
+  var c=g('revetement-list'); c.innerHTML='';
+  for(var i=0;i<state.revetements.length;i++){
+    (function(idx){
+      var t=state.revetements[idx],r=cRevetement(t);
+      var head='<div class="g2">'+
+        '<div class="field"><label>Longueur/Haut. <span class="unit">(m)</span></label><input type="number" data-f="lx" data-i="'+idx+'" value="'+t.lx+'" placeholder="0"/></div>'+
+        '<div class="field"><label>Largeur <span class="unit">(m)</span></label><input type="number" data-f="ly" data-i="'+idx+'" value="'+t.ly+'" placeholder="0"/></div>'+
+        '<div class="field"><label>Cote carreau <span class="unit">(cm)</span></label><input type="number" data-f="ep" data-i="'+idx+'" value="'+t.ep+'" placeholder="30"/></div>'+
+        '<div class="field"><label>Nb zones</label><input type="number" data-f="n" data-i="'+idx+'" value="'+t.n+'" placeholder="1"/></div></div>';
+      var res=rr('rg','Surface totale','rv-sur-'+idx,'m2')+
+        '<div class="rrow rb" id="rv-car-'+idx+'"><span class="rl">Carreaux (+5%)</span><span class="rv">--<span class="ru"> u</span></span></div>'+
+        rr('rgr','Mortier-colle','rv-mor-'+idx,'kg');
+      var div=document.createElement('div');
+      div.innerHTML=blockHTML(idx,state.revetements.length,head,res,'rv','m2');
+      c.appendChild(div);
+      setRV('rv-sur-'+idx,r.sur,'m2');
+      var car=g('rv-car-'+idx);if(car)car.querySelector('.rv').innerHTML=(r.car||'--')+'<span class="ru"> u</span>';
+      setRV('rv-mor-'+idx,r.mor,'kg');
+    })(i);
+  }
+  qa('.btn-rm',c).forEach(function(b){b.addEventListener('click',function(){state.revetements.splice(parseInt(b.dataset.i,10),1);renderRevetements();});});
+  qa('input[data-f]',c).forEach(function(inp){
+    inp.addEventListener('input',function(){
+      var idx=parseInt(inp.dataset.i,10); state.revetements[idx][inp.dataset.f]=inp.value;
+      var r=cRevetement(state.revetements[idx]);
+      setRV('rv-sur-'+idx,r.sur,'m2');
+      var car=g('rv-car-'+idx);if(car)car.querySelector('.rv').innerHTML=(r.car||'--')+'<span class="ru"> u</span>';
+      setRV('rv-mor-'+idx,r.mor,'kg');
+      var tRv=state.revetements[idx];
+      updateBlockSummary('rv',idx,(tRv.lx?tRv.lx+'&times;'+tRv.ly+'m':'--')+' &times;'+tRv.n+(r.sur?' <span class="hi">'+fmt(r.sur)+' m2</span>':''));
+      save();
+    });
+  });
+  bindPanel('rv',c,function(idx){
+    var r=cRevetement(state.revetements[idx]); if(!r.sur)return null; var t=state.revetements[idx];
+    return {cat:'Revetement',desc:'Revetement '+t.lx+'x'+t.ly+'m carreau '+t.ep+'cm x'+t.n,qM2:r.sur,qU:r.car,qKg:r.mor};
+  });
+  var box=g('revetement-total');if(box){if(state.revetements.length<2){box.classList.add('hidden');}else{var s=0;for(var j=0;j<state.revetements.length;j++)s+=cRevetement(state.revetements[j]).sur||0;box.classList.remove('hidden');box.innerHTML='<div class="total-box-t">Totaux</div><div class="rrow rb"><span class="rl">Surface totale</span><span class="rv">'+fmt(s)+'<span class="ru"> m2</span></span></div>';}}
+}
+g('btn-add-revetement').addEventListener('click',function(){state.revetements.push({lx:'',ly:'',ep:'',n:'1'});renderRevetements();});
+
+// ===== TOITURE =====
+function renderToitures() {
+  var c=g('toiture-list'); c.innerHTML='';
+  for(var i=0;i<state.toitures.length;i++){
+    (function(idx){
+      var t=state.toitures[idx],r=cToiture(t);
+      var head='<div class="g2">'+
+        '<div class="field"><label>Longueur <span class="unit">(m)</span></label><input type="number" data-f="lx" data-i="'+idx+'" value="'+t.lx+'" placeholder="0"/></div>'+
+        '<div class="field"><label>Largeur <span class="unit">(m)</span></label><input type="number" data-f="ly" data-i="'+idx+'" value="'+t.ly+'" placeholder="0"/></div>'+
+        '<div class="field"><label>Pente <span class="unit">(%)</span></label><input type="number" data-f="pente" data-i="'+idx+'" value="'+t.pente+'" placeholder="30"/></div>'+
+        '<div class="field"><label>Nombre</label><input type="number" data-f="n" data-i="'+idx+'" value="'+t.n+'" placeholder="1"/></div></div>';
+      var res=rr('rg','Surface en plan','to-sp-'+idx,'m2')+rr('rb','Surface reelle','to-sr-'+idx,'m2')+
+        '<div class="rrow rgr" id="to-tl-'+idx+'"><span class="rl">Nb toles 1.1x2.4m (+10%)</span><span class="rv">--<span class="ru"> u</span></span></div>';
+      var div=document.createElement('div');
+      div.innerHTML=blockHTML(idx,state.toitures.length,head,res,'to','m2');
+      c.appendChild(div);
+      setRV('to-sp-'+idx,r.sp,'m2'); setRV('to-sr-'+idx,r.sr,'m2');
+      var tl=g('to-tl-'+idx);if(tl)tl.querySelector('.rv').innerHTML=(r.toles||'--')+'<span class="ru"> u</span>';
+    })(i);
+  }
+  qa('.btn-rm',c).forEach(function(b){b.addEventListener('click',function(){state.toitures.splice(parseInt(b.dataset.i,10),1);renderToitures();});});
+  qa('input[data-f]',c).forEach(function(inp){
+    inp.addEventListener('input',function(){
+      var idx=parseInt(inp.dataset.i,10); state.toitures[idx][inp.dataset.f]=inp.value;
+      var r=cToiture(state.toitures[idx]);
+      setRV('to-sp-'+idx,r.sp,'m2'); setRV('to-sr-'+idx,r.sr,'m2');
+      var tl=g('to-tl-'+idx);if(tl)tl.querySelector('.rv').innerHTML=(r.toles||'--')+'<span class="ru"> u</span>';
+      var tTo=state.toitures[idx];
+      updateBlockSummary('to',idx,(tTo.lx?tTo.lx+'&times;'+tTo.ly+'m':'--')+' pente='+tTo.pente+'% &times;'+tTo.n+(r.sr?' <span class="hi">'+fmt(r.sr)+' m2</span>':''));
+      save();
+    });
+  });
+  bindPanel('to',c,function(idx){
+    var r=cToiture(state.toitures[idx]); if(!r.sr)return null; var t=state.toitures[idx];
+    return {cat:'Toiture',desc:'Toiture '+t.lx+'x'+t.ly+'m pente='+t.pente+'% x'+t.n,qM2:r.sr,qU:r.toles};
+  });
+  var box=g('toiture-total');if(box){if(state.toitures.length<2){box.classList.add('hidden');}else{var s=0;for(var j=0;j<state.toitures.length;j++)s+=cToiture(state.toitures[j]).sr||0;box.classList.remove('hidden');box.innerHTML='<div class="total-box-t">Totaux</div><div class="rrow rb"><span class="rl">Surface reelle totale</span><span class="rv">'+fmt(s)+'<span class="ru"> m2</span></span></div>';}}
+}
+g('btn-add-toiture').addEventListener('click',function(){state.toitures.push({lx:'',ly:'',pente:'',n:'1'});renderToitures();});
+
+// ===== PEINTURE =====
+function renderPeintures() {
+  var c=g('peinture-list'); c.innerHTML='';
+  for(var i=0;i<state.peintures.length;i++){
+    (function(idx){
+      var t=state.peintures[idx],r=cPeinture(t);
+      var head='<div class="g2">'+
+        '<div class="field"><label>Longueur/Haut. <span class="unit">(m)</span></label><input type="number" data-f="lx" data-i="'+idx+'" value="'+t.lx+'" placeholder="0"/></div>'+
+        '<div class="field"><label>Largeur <span class="unit">(m)</span></label><input type="number" data-f="ly" data-i="'+idx+'" value="'+t.ly+'" placeholder="0"/></div>'+
+        '<div class="field"><label>Nb couches</label><input type="number" data-f="couches" data-i="'+idx+'" value="'+t.couches+'" placeholder="2"/></div>'+
+        '<div class="field"><label>Nb zones</label><input type="number" data-f="n" data-i="'+idx+'" value="'+t.n+'" placeholder="1"/></div></div>';
+      var res=rr('rg','Surface totale','pe-sur-'+idx,'m2')+rr('rb','Peinture estimee (10m2/L)','pe-qt-'+idx,'L');
+      var div=document.createElement('div');
+      div.innerHTML=blockHTML(idx,state.peintures.length,head,res,'pe','m2');
+      c.appendChild(div);
+      setRV('pe-sur-'+idx,r.sur,'m2'); setRV('pe-qt-'+idx,r.pte,'L');
+    })(i);
+  }
+  qa('.btn-rm',c).forEach(function(b){b.addEventListener('click',function(){state.peintures.splice(parseInt(b.dataset.i,10),1);renderPeintures();});});
+  qa('input[data-f]',c).forEach(function(inp){
+    inp.addEventListener('input',function(){
+      var idx=parseInt(inp.dataset.i,10); state.peintures[idx][inp.dataset.f]=inp.value;
+      var r=cPeinture(state.peintures[idx]);
+      setRV('pe-sur-'+idx,r.sur,'m2'); setRV('pe-qt-'+idx,r.pte,'L');
+      var tPe=state.peintures[idx];
+      updateBlockSummary('pe',idx,(tPe.lx?tPe.lx+'&times;'+tPe.ly+'m':'--')+' &times;'+tPe.n+(r.sur?' <span class="hi">'+fmt(r.sur)+' m2</span>':''));
+      save();
+    });
+  });
+  bindPanel('pe',c,function(idx){
+    var r=cPeinture(state.peintures[idx]); if(!r.sur)return null; var t=state.peintures[idx];
+    return {cat:'Peinture / Enduit',desc:'Peinture '+t.couches+' couches '+t.lx+'x'+t.ly+'m x'+t.n,qM2:r.sur,qU:Math.ceil(r.pte)};
+  });
+  var box=g('peinture-total');if(box){if(state.peintures.length<2){box.classList.add('hidden');}else{var s=0;for(var j=0;j<state.peintures.length;j++)s+=cPeinture(state.peintures[j]).sur||0;box.classList.remove('hidden');box.innerHTML='<div class="total-box-t">Totaux</div><div class="rrow rb"><span class="rl">Surface totale</span><span class="rv">'+fmt(s)+'<span class="ru"> m2</span></span></div>';}}
+}
+g('btn-add-peinture').addEventListener('click',function(){state.peintures.push({lx:'',ly:'',couches:'2',n:'1'});renderPeintures();});
+
+// ===== MENUISERIE =====
+var menuT={porte:'Porte',fenetre:'Fenetre',portail:'Portail',autre:'Autre'};
+function renderMenuiseries() {
+  var c=g('menuiserie-list'); c.innerHTML='';
+  for(var i=0;i<state.menuiseries.length;i++){
+    (function(idx){
+      var t=state.menuiseries[idx],r=cMenuiserie(t);
+      var togs='';
+      var mkeys=['porte','fenetre','portail','autre'];
+      for(var k=0;k<mkeys.length;k++) togs+='<button class="tog'+(t.type===mkeys[k]?' active':'')+'" data-t="'+mkeys[k]+'" data-i="'+idx+'">'+menuT[mkeys[k]]+'</button>';
+      var head='<div class="tog-grp">'+togs+'</div><div class="g3">'+
+        '<div class="field"><label>Largeur <span class="unit">(m)</span></label><input type="number" data-f="larg" data-i="'+idx+'" value="'+t.larg+'" placeholder="0.9"/></div>'+
+        '<div class="field"><label>Hauteur <span class="unit">(m)</span></label><input type="number" data-f="haut" data-i="'+idx+'" value="'+t.haut+'" placeholder="2.1"/></div>'+
+        '<div class="field"><label>Quantite</label><input type="number" data-f="n" data-i="'+idx+'" value="'+t.n+'" placeholder="1"/></div></div>';
+      var res=rr('rg','Surface totale','mn-sur-'+idx,'m2')+rr('rb','Nombre total','mn-nb-'+idx,'u');
+      var div=document.createElement('div');
+      div.innerHTML=blockHTML(idx,state.menuiseries.length,head,res,'mn','u');
+      c.appendChild(div);
+      setRV('mn-sur-'+idx,r.sur,'m2');
+      var nb=g('mn-nb-'+idx);if(nb)nb.querySelector('.rv').innerHTML=r.nb+'<span class="ru"> u</span>';
+    })(i);
+  }
+  qa('.btn-rm',c).forEach(function(b){b.addEventListener('click',function(){state.menuiseries.splice(parseInt(b.dataset.i,10),1);renderMenuiseries();});});
+  qa('.tog',c).forEach(function(b){b.addEventListener('click',function(){state.menuiseries[parseInt(b.dataset.i,10)].type=b.dataset.t;renderMenuiseries();});});
+  qa('input[data-f]',c).forEach(function(inp){
+    inp.addEventListener('input',function(){
+      var idx=parseInt(inp.dataset.i,10); state.menuiseries[idx][inp.dataset.f]=inp.value;
+      var r=cMenuiserie(state.menuiseries[idx]);
+      setRV('mn-sur-'+idx,r.sur,'m2');
+      var nb=g('mn-nb-'+idx);if(nb)nb.querySelector('.rv').innerHTML=r.nb+'<span class="ru"> u</span>';
+      var tMn=state.menuiseries[idx];
+      updateBlockSummary('mn',idx,(menuT[tMn.type]||'')+' '+(tMn.larg?tMn.larg+'&times;'+tMn.haut+'m':'--')+' &times;'+tMn.n);
+      save();
+    });
+  });
+  bindPanel('mn',c,function(idx){
+    var r=cMenuiserie(state.menuiseries[idx]); var t=state.menuiseries[idx];
+    return {cat:'Menuiserie',desc:(menuT[t.type]||'Menuiserie')+' '+t.larg+'x'+t.haut+'m x'+t.n,qU:r.nb,qM2:r.sur};
+  });
+}
+g('btn-add-menuiserie').addEventListener('click',function(){state.menuiseries.push({type:'porte',larg:'',haut:'',n:'1'});renderMenuiseries();});
+
+// ===== PLOMBERIE =====
+var plomT={wc:'WC',lavabo:'Lavabo/Douche',evier:'Evier',robinet:'Robinet',tuyau:'Tuyau(ml)',autre:'Autre'};
+function renderPlomberies() {
+  var c=g('plomberie-list'); c.innerHTML='';
+  for(var i=0;i<state.plomberies.length;i++){
+    (function(idx){
+      var t=state.plomberies[idx],mt=iv(t.n)*fv(t.prix);
+      var togs='',pkeys=['wc','lavabo','evier','robinet','tuyau','autre'];
+      for(var k=0;k<pkeys.length;k++) togs+='<button class="tog'+(t.type===pkeys[k]?' active':'')+'" data-t="'+pkeys[k]+'" data-i="'+idx+'">'+plomT[pkeys[k]]+'</button>';
+      var div=document.createElement('div');
+      div.innerHTML=(idx>0?'<div class="divider"></div>':'')+
+        '<div><div class="sec-hdr"><span class="sec-lbl">Element '+(idx+1)+'</span>'+
+        (state.plomberies.length>1?'<button class="btn-rm" data-i="'+idx+'">Supprimer</button>':'')+
+        '</div><div class="tog-grp">'+togs+'</div><div class="g2">'+
+        '<div class="field"><label>Quantite</label><input type="number" data-f="n" data-i="'+idx+'" value="'+t.n+'" placeholder="1"/></div>'+
+        '<div class="field"><label>Prix unit. <span class="unit"></span></label><input type="number" data-f="prix" data-i="'+idx+'" value="'+t.prix+'" placeholder="0"/></div>'+
+        '</div><div class="results"><div class="rrow rg" id="pl-mt-'+idx+'"><span class="rl">Montant estime</span><span class="rv">'+(mt>0?fmtM(mt):'--')+'</span></div></div>'+
+        '<div class="apanel"><div class="apanel-t">+ Ajouter au devis</div>'+
+        '<div class="field"><label>Designation</label><input type="text" class="pl-des" data-i="'+idx+'" placeholder="Ex: Pose WC..."/></div>'+
+        '<button class="btn-aj pl-aj" data-i="'+idx+'">+ Ajouter au devis</button></div></div>';
+      c.appendChild(div);
+    })(i);
+  }
+  qa('.btn-rm',c).forEach(function(b){b.addEventListener('click',function(){state.plomberies.splice(parseInt(b.dataset.i,10),1);renderPlomberies();});});
+  qa('.tog',c).forEach(function(b){b.addEventListener('click',function(){state.plomberies[parseInt(b.dataset.i,10)].type=b.dataset.t;renderPlomberies();});});
+  qa('input[data-f]',c).forEach(function(inp){
+    inp.addEventListener('input',function(){
+      var idx=parseInt(inp.dataset.i,10); state.plomberies[idx][inp.dataset.f]=inp.value;
+      var t=state.plomberies[idx],mt=iv(t.n)*fv(t.prix),el=g('pl-mt-'+idx);
+      if(el)el.querySelector('.rv').innerHTML=(mt>0?fmtM(mt):'--');
+      save();
+    });
+  });
+  qa('.pl-aj',c).forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var idx=parseInt(btn.dataset.i,10),t=state.plomberies[idx];
+      var d=c.querySelector('.pl-des[data-i="'+idx+'"]').value||(plomT[t.type]||'Plomberie')+' x'+t.n;
+      addToDevis({cat:'Plomberie',desc:d,unite:t.type==='tuyau'?'ml':'u',qte:iv(t.n),pu:fv(t.prix)});
+    });
+  });
+}
+g('btn-add-plomberie').addEventListener('click',function(){state.plomberies.push({type:'wc',n:'1',prix:''});renderPlomberies();});
+
+// ===== ELECTRICITE =====
+var elecT={prise:'Prise',inter:'Interrupteur',disj:'Disjoncteur',cable:'Cable(ml)',lumi:'Point lumineux',tableau:'Tableau elec.',autre:'Autre'};
+function renderElectricites() {
+  var c=g('electricite-list'); c.innerHTML='';
+  for(var i=0;i<state.electricites.length;i++){
+    (function(idx){
+      var t=state.electricites[idx],mt=iv(t.n)*fv(t.prix);
+      var togs='',ekeys=['prise','inter','disj','cable','lumi','tableau','autre'];
+      for(var k=0;k<ekeys.length;k++) togs+='<button class="tog'+(t.type===ekeys[k]?' active':'')+'" data-t="'+ekeys[k]+'" data-i="'+idx+'">'+elecT[ekeys[k]]+'</button>';
+      var div=document.createElement('div');
+      div.innerHTML=(idx>0?'<div class="divider"></div>':'')+
+        '<div><div class="sec-hdr"><span class="sec-lbl">Element '+(idx+1)+'</span>'+
+        (state.electricites.length>1?'<button class="btn-rm" data-i="'+idx+'">Supprimer</button>':'')+
+        '</div><div class="tog-grp">'+togs+'</div><div class="g2">'+
+        '<div class="field"><label>Quantite</label><input type="number" data-f="n" data-i="'+idx+'" value="'+t.n+'" placeholder="1"/></div>'+
+        '<div class="field"><label>Prix unit. <span class="unit"></span></label><input type="number" data-f="prix" data-i="'+idx+'" value="'+t.prix+'" placeholder="0"/></div>'+
+        '</div><div class="results"><div class="rrow rg" id="el-mt-'+idx+'"><span class="rl">Montant estime</span><span class="rv">'+(mt>0?fmtM(mt):'--')+'</span></div></div>'+
+        '<div class="apanel"><div class="apanel-t">+ Ajouter au devis</div>'+
+        '<div class="field"><label>Designation</label><input type="text" class="el-des" data-i="'+idx+'" placeholder="Ex: Prise double 16A..."/></div>'+
+        '<button class="btn-aj el-aj" data-i="'+idx+'">+ Ajouter au devis</button></div></div>';
+      c.appendChild(div);
+    })(i);
+  }
+  qa('.btn-rm',c).forEach(function(b){b.addEventListener('click',function(){state.electricites.splice(parseInt(b.dataset.i,10),1);renderElectricites();});});
+  qa('.tog',c).forEach(function(b){b.addEventListener('click',function(){state.electricites[parseInt(b.dataset.i,10)].type=b.dataset.t;renderElectricites();});});
+  qa('input[data-f]',c).forEach(function(inp){
+    inp.addEventListener('input',function(){
+      var idx=parseInt(inp.dataset.i,10); state.electricites[idx][inp.dataset.f]=inp.value;
+      var t=state.electricites[idx],mt=iv(t.n)*fv(t.prix),el=g('el-mt-'+idx);
+      if(el)el.querySelector('.rv').innerHTML=(mt>0?fmtM(mt):'--');
+      save();
+    });
+  });
+  qa('.el-aj',c).forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var idx=parseInt(btn.dataset.i,10),t=state.electricites[idx];
+      var d=c.querySelector('.el-des[data-i="'+idx+'"]').value||(elecT[t.type]||'Electricite')+' x'+t.n;
+      addToDevis({cat:'Electricite',desc:d,unite:t.type==='cable'?'ml':'u',qte:iv(t.n),pu:fv(t.prix)});
+    });
+  });
+}
+g('btn-add-electricite').addEventListener('click',function(){state.electricites.push({type:'prise',n:'1',prix:''});renderElectricites();});
+
+// ===== ONGLETS =====
+var tabL={poteaux:'Poteaux',poutres:'Poutres',dalles:'Dalles',fondations:'Fondations',escaliers:'Escaliers',murs:'Murs',revetement:'Revetement',toiture:'Toiture',peinture:'Peinture',menuiserie:'Menuiserie',plomberie:'Plomberie',electricite:'Electricite'};
+qa('.tab-btn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    qa('.tab-btn').forEach(function(b){b.classList.remove('active');});
+    qa('.csec').forEach(function(s){s.classList.remove('active');});
+    btn.classList.add('active');
+    g('sec-'+btn.dataset.tab).classList.add('active');
+    g('calc-title').textContent=tabL[btn.dataset.tab]||btn.dataset.tab;
+  });
+});
+qa('.dtab').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    qa('.dtab').forEach(function(b){b.classList.remove('active');});
+    qa('.dsec').forEach(function(s){s.classList.remove('active');});
+    btn.classList.add('active');
+    g('d-'+btn.dataset.d).classList.add('active');
+  });
+});
+
+// ===== DEVIS =====
+var _modalPending = null;
+
+function addToDevis(item) {
+  // Si cette ligne provient deja de cette meme source (meme element), on la met a jour directement
+  if (item.src) {
+    for (var m=0;m<devisLignes.length;m++){
+      var Lx=devisLignes[m];
+      if (Lx.src && Lx.src.px===item.src.px && Lx.src.i===item.src.i && Lx.src.unit===item.src.unit) {
+        Lx.qte=item.qte; Lx.desc=item.desc; if(item.pu) Lx.pu=item.pu;
+        showFlash('Devis mis a jour !');
+        renderDevis(); updateBadge(); save();
+        return;
+      }
+    }
+  }
+  var exist=null;
+  for(var k=0;k<devisLignes.length;k++){
+    if(devisLignes[k].cat===item.cat&&devisLignes[k].desc===item.desc&&devisLignes[k].unite===item.unite){exist=devisLignes[k];break;}
+  }
+  if(exist){
+    // Afficher le modal de choix
+    _modalPending = {type:'devis', item:item, exist:exist};
+    g('modal-item-name').textContent = item.desc + ' — ' + (item.qte||0).toFixed(3) + ' ' + item.unite;
+    g('devis-modal').classList.remove('hidden');
+  } else {
+    devisLignes.push({id:nextId++,cat:item.cat,desc:item.desc,unite:item.unite,qte:item.qte,pu:item.pu||0,src:item.src||null});
+    showFlash('Ajoute au devis !');
+    renderDevis(); updateBadge(); save();
+  }
+}
+
+function initModalDevis() {
+  g('modal-btn-add').addEventListener('click', function(){
+    if(!_modalPending) return;
+    var e=_modalPending.exist, it=_modalPending.item;
+    if (_modalPending.type==='detail') {
+      e.nb=(e.nb||0)+(it.nb||0); e.lgTot=(e.lgTot||0)+(it.lgTot||0); e.poids=(e.poids||0)+(it.poids||0);
+      e.tokens=(e.tokens||[]).concat(it.tokens||[]);
+      g('devis-modal').classList.add('hidden'); _modalPending=null;
+      showFlash('Quantite ajoutee !');
+      renderDevisDetail(); save();
+    } else {
+      e.qte=(e.qte||0)+(it.qte||0);
+      if(it.pu) e.pu=it.pu;
+      g('devis-modal').classList.add('hidden'); _modalPending=null;
+      showFlash('Quantite ajoutee !');
+      renderDevis(); updateBadge(); save();
+    }
+  });
+  g('modal-btn-replace').addEventListener('click', function(){
+    if(!_modalPending) return;
+    var e=_modalPending.exist, it=_modalPending.item;
+    if (_modalPending.type==='detail') {
+      e.nb=it.nb; e.lgTot=it.lgTot; e.poids=it.poids; e.lgUnit=it.lgUnit; e.diam=it.diam; e.tokens=it.tokens||[];
+      g('devis-modal').classList.add('hidden'); _modalPending=null;
+      showFlash('Quantite remplacee !');
+      renderDevisDetail(); save();
+    } else {
+      e.qte=it.qte; if(it.pu) e.pu=it.pu;
+      g('devis-modal').classList.add('hidden'); _modalPending=null;
+      showFlash('Quantite remplacee !');
+      renderDevis(); updateBadge(); save();
+    }
+  });
+  g('modal-btn-cancel').addEventListener('click', function(){
+    g('devis-modal').classList.add('hidden'); _modalPending=null;
+  });
+}
+function removeFromDevis(id) {
+  var arr=[];
+  for(var k=0;k<devisLignes.length;k++){if(devisLignes[k].id!==id)arr.push(devisLignes[k]);}
+  devisLignes=arr;
+  renderDevis(); updateBadge(); save();
+}
+function updateBadge() {
+  var n=devisLignes.length;
+  g('dv-cnt').textContent=n+' ligne'+(n!==1?'s':'');
+  var b=g('dv-badge');
+  if(n>0){b.textContent=n;b.classList.remove('hidden');}else b.classList.add('hidden');
+}
+// ===== DEVIS DETAILLE =====
+function addToDetail(item) {
+  // Si meme description existe deja, demander : ajouter a l'existant ou remplacer
+  var exist=null;
+  for(var k=0;k<devisDetail.length;k++){if(devisDetail[k].desc===item.desc){exist=devisDetail[k];break;}}
+  if(exist){
+    _modalPending = {type:'detail', item:item, exist:exist};
+    g('modal-item-name').textContent = item.desc + ' — ' + Math.ceil(item.poids||0) + ' kg';
+    g('devis-modal').classList.remove('hidden');
+  } else {
+    devisDetail.push({id:nextId++,desc:item.desc,diam:item.diam,lgUnit:item.lgUnit,nb:item.nb||0,lgTot:item.lgTot||0,poids:item.poids||0,section:item.section||'Autres',tokens:item.tokens||[]});
+    showFlash('Ajoute au devis detaille !');
+    renderDevisDetail(); save();
+  }
+}
+function removeFromDetail(id) {
+  var arr=[];for(var k=0;k<devisDetail.length;k++){if(devisDetail[k].id!==id)arr.push(devisDetail[k]);}
+  devisDetail=arr; renderDevisDetail(); save();
+}
+function renderDevisDetail() {
+  var has=devisDetail.length>0;
+  g('det-empty').classList.toggle('hidden',has);
+  g('det-content').classList.toggle('hidden',!has);
+  if(!has) return;
+  var tbody=g('det-tbody'); tbody.innerHTML='';
+  var groups={}, order=[];
+  for(var i=0;i<devisDetail.length;i++){
+    var l0=devisDetail[i], sec=l0.section||'Autres';
+    if(!groups[sec]){groups[sec]=[];order.push(sec);}
+    groups[sec].push(l0);
+  }
+  var totNb=0,totLg=0,totKg=0,rowNum=1;
+  var secTot=[];
+  for(var gi=0;gi<order.length;gi++){
+    var sec=order[gi], items=groups[sec];
+    var trh=document.createElement('tr');
+    trh.innerHTML='<td colspan="8" style="background:rgba(240,165,0,0.08);color:var(--gold);font-weight:800;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:7px 8px;">'+sec+'</td>';
+    tbody.appendChild(trh);
+    var sNb=0,sKg=0;
+    for(var j=0;j<items.length;j++){
+      var l=items[j];
+      totNb+=l.nb||0; totLg+=l.lgTot||0; totKg+=l.poids||0;
+      sNb+=l.nb||0; sKg+=l.poids||0;
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td class="l" style="color:var(--dim);font-family:DM Mono,monospace;">'+String(rowNum++).padStart(2,'0')+'</td>'+
+        '<td class="l" style="font-weight:600;">'+l.desc+'</td>'+
+        '<td style="text-align:center;font-size:11px;">'+l.diam+'</td>'+
+        '<td style="font-family:DM Mono,monospace;color:var(--muted);">'+Number(l.lgUnit).toFixed(1)+'</td>'+
+        '<td style="font-weight:800;color:var(--gold);">'+Math.ceil(l.nb||0)+'</td>'+
+        '<td style="font-weight:700;color:var(--text);">'+Number(l.lgTot||0).toFixed(1)+'</td>'+
+        '<td style="font-weight:800;color:var(--green);">'+Math.ceil(l.poids||0)+'</td>'+
+        '<td><button class="btn-delrow" data-id="'+l.id+'">x</button></td>';
+      tbody.appendChild(tr);
+    }
+    var trs=document.createElement('tr');
+    trs.innerHTML='<td colspan="6" class="l" style="font-weight:700;color:var(--blue);font-size:11px;padding-top:7px;border-top:1px solid var(--b2);">Sous-total acier '+sec+'</td>'+
+      '<td style="font-weight:800;color:var(--blue);border-top:1px solid var(--b2);">'+Math.ceil(sKg)+' kg</td><td style="border-top:1px solid var(--b2);"></td>';
+    tbody.appendChild(trs);
+    secTot.push({sec:sec,kg:sKg,tokens:(function(){var t=[];for(var jj=0;jj<items.length;jj++){t=t.concat(items[jj].tokens||[]);}return t;})()});
+  }
+  g('det-tot-nb').textContent=Math.ceil(totNb);
+  g('det-tot-lg').textContent=totLg.toFixed(1)+' ml';
+  g('det-tot-kg').textContent=Math.ceil(totKg)+' kg';
+  g('det-total-kg').textContent=fmtM(totKg);
+  var secBox=g('det-sections');
+  if(secBox){
+    var sh='';
+    for(var si=0;si<secTot.length;si++){
+      var tk=secTot[si].tokens;
+      var tkTxt=tk.length?tk.join(' ; '):'--';
+      sh+='<div class="dsr"><span class="dsr-l">'+secTot[si].sec+'</span><span class="dsr-v" style="text-align:right;">'+tkTxt+'</span></div>';
+    }
+    secBox.innerHTML=sh;
+  }
+  qa('.btn-delrow',tbody).forEach(function(b){b.addEventListener('click',function(){removeFromDetail(parseInt(b.dataset.id,10));});});
+}
+g('btn-clr-det').addEventListener('click',function(){if(confirm('Vider le devis detaille ?')){devisDetail=[];renderDevisDetail();save();}});
+
+function renderDevis() {
+  var ba=[],au=[];
+  for(var k=0;k<devisLignes.length;k++){
+    var found=false;
+    for(var j=0;j<CAT_BA.length;j++){if(devisLignes[k].cat===CAT_BA[j]){found=true;break;}}
+    if(found)ba.push(devisLignes[k]);else au.push(devisLignes[k]);
+  }
+  var has=devisLignes.length>0;
+  g('q-empty').classList.toggle('hidden',has);
+  g('q-content').classList.toggle('hidden',!has);
+  g('e-empty').classList.toggle('hidden',has);
+  g('e-content').classList.toggle('hidden',!has);
+  g('q-grp-ba').style.display=ba.length?'':'none';
+  g('q-grp-au').style.display=au.length?'':'none';
+  g('e-grp-ba').style.display=ba.length?'':'none';
+  g('e-grp-au').style.display=au.length?'':'none';
+  if(has){
+    renderQTbody('q-tbody-ba','q-tot-ba',ba,0);
+    renderQTbody('q-tbody-au','q-tot-au',au,ba.length);
+    var totHT=0;
+    totHT+=renderETbody('e-tbody-ba','e-tot-ba',ba,0);
+    totHT+=renderETbody('e-tbody-au','e-tot-au',au,ba.length);
+    g('e-ht').textContent=totHT>0?fmtM(totHT):'--';
+    updateTVA(totHT);
+  }
+}
+function renderQTbody(tbodyId,totId,lines,offset) {
+  var tbody=g(tbodyId); tbody.innerHTML='';
+  var tot=0;
+  // Grouper par categorie
+  var cats={}, catOrd=[];
+  for(var k=0;k<lines.length;k++){
+    var cat=lines[k].cat||'Autres';
+    if(!cats[cat]){cats[cat]=[];catOrd.push(cat);}
+    cats[cat].push(lines[k]);
+  }
+  var num=offset;
+  for(var ci=0;ci<catOrd.length;ci++){
+    var cat2=catOrd[ci], lcat=cats[cat2];
+    // En-tete categorie
+    var trH=document.createElement('tr');
+    trH.innerHTML='<td colspan="5" class="dtbl-section-hdr l">'+cat2+'</td>';
+    tbody.appendChild(trH);
+    var catTot=0;
+    for(var i=0;i<lcat.length;i++){
+      var l=lcat[i];
+      catTot+=l.qte||0; tot+=l.qte||0; num++;
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td class="l" style="color:var(--dim);font-family:DM Mono,monospace;">'+String(num).padStart(2,'0')+'</td>'+
+        '<td class="l"><input class="desc-inp" data-id="'+l.id+'" value="'+l.desc+'"/></td>'+
+        '<td style="text-align:center;font-size:11px;">'+l.unite+'</td>'+
+        '<td style="font-weight:800;color:var(--gold);">'+fmt(l.qte)+'</td>'+
+        '<td><button class="btn-delrow" data-id="'+l.id+'">x</button></td>';
+      tbody.appendChild(tr);
+    }
+    // Sous-total categorie
+    var trST=document.createElement('tr');
+    trST.style.cssText='background:rgba(42,51,64,0.5);';
+    trST.innerHTML='<td colspan="3" class="l" style="font-size:10px;color:var(--muted);padding:4px 8px;">Sous-total '+cat2+'</td>'+
+      '<td style="font-weight:700;color:var(--blue);font-family:DM Mono,monospace;font-size:11px;">'+catTot.toFixed(3)+'</td>'+
+      '<td></td>';
+    tbody.appendChild(trST);
+  }
+  g(totId).textContent=tot>0?tot.toFixed(3):'--';
+  qa('.desc-inp',tbody).forEach(function(inp){
+    inp.addEventListener('change',function(){
+      var id=parseInt(inp.dataset.id,10),l=findById(devisLignes,id);
+      if(l){l.desc=inp.value;save();}
+    });
+  });
+  qa('.btn-delrow',tbody).forEach(function(b){b.addEventListener('click',function(){removeFromDevis(parseInt(b.dataset.id,10));});});
+}
+function renderETbody(tbodyId,totId,lines,offset) {
+  var tbody=g(tbodyId); tbody.innerHTML='';
+  // Grouper les lignes de detail par categorie generale (ex: "Poteaux", "Poutres")
+  // puis une seule ligne par cat avec total qte
+  var grp={},ord=[];
+  for(var k=0;k<lines.length;k++){
+    var l=lines[k];
+    if(!grp[l.cat]){grp[l.cat]={qte:0,unite:l.unite,pu:l.pu||0,ids:[]};ord.push(l.cat);}
+    grp[l.cat].qte+=l.qte||0;
+    grp[l.cat].ids.push(l.id);
+    if(!grp[l.cat].pu&&l.pu)grp[l.cat].pu=l.pu;
+  }
+  var totHT=0,num=offset;
+  for(var c=0;c<ord.length;c++){
+    var cat=ord[c],gd=grp[cat],m=gd.qte*(gd.pu||0);
+    totHT+=m; num++;
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td class="l" style="color:var(--dim);font-family:DM Mono,monospace;">'+String(num).padStart(2,'0')+'</td>'+
+      '<td class="l" style="font-weight:700;">'+cat+'</td>'+
+      '<td style="text-align:center;font-size:11px;">'+gd.unite+'</td>'+
+      '<td style="font-weight:800;color:var(--gold);">'+fmt(gd.qte)+'</td>'+
+      '<td style="padding:4px 8px;"><input type="number" class="pu-inp" data-cat="'+cat+'" data-ids="'+gd.ids.join(',')+'" value="'+(gd.pu||'')+'" placeholder="0"/></td>'+
+      '<td style="font-weight:800;color:var(--green);">'+(m>0?fmtM(m):'--')+'</td>'+
+      '<td></td>';
+    tbody.appendChild(tr);
+  }
+  g(totId).textContent=totHT>0?fmtM(totHT):'--';
+  qa('.pu-inp',tbody).forEach(function(inp){
+    inp.addEventListener('change',function(){
+      var prix=fv(inp.value),ids=inp.dataset.ids.split(',');
+      for(var k=0;k<ids.length;k++){var l=findById(devisLignes,parseInt(ids[k],10));if(l)l.pu=prix;}
+      renderDevis(); save();
+    });
+    inp.addEventListener('focus',function(){inp.style.borderColor='var(--green)';});
+    inp.addEventListener('blur',function(){inp.style.borderColor='var(--border)';});
+  });
+  return totHT;
+}
+function updateTVA(ht) {
+  var actif=g('tva-chk').checked;
+  var tw=g('tva-taux-w'),tr=g('tva-results');
+  if(!actif||ht<=0){if(tr)tr.classList.add('hidden');return;}
+  var taux=fv(g('tva-taux').value);
+  if(!taux){if(tr)tr.classList.add('hidden');return;}
+  if(tr)tr.classList.remove('hidden');
+  var tvaM=ht*taux/100,ttc=ht+tvaM;
+  g('tva-lbl').textContent='TVA '+taux+'%';
+  g('ttc-lbl').textContent='TTC ('+taux+'%)';
+  g('tva-mt').textContent=fmtM(tvaM);
+  g('tva-ttc').textContent=fmtM(ttc);
+}
+g('tva-chk').addEventListener('change',function(){
+  var tw=g('tva-taux-w');
+  if(this.checked)tw.classList.remove('hidden');else tw.classList.add('hidden');
+  renderDevis();
+});
+g('tva-taux').addEventListener('change',function(){renderDevis();});
+g('btn-clr-q').addEventListener('click',function(){if(confirm('Vider le devis ?')){devisLignes=[];renderDevis();updateBadge();save();}});
+g('btn-clr-e').addEventListener('click',function(){if(confirm('Vider le devis ?')){devisLignes=[];renderDevis();updateBadge();save();}});
+g('btn-print').addEventListener('click',function(){
+  var nom=g('proj-nom').value||'Sans titre',client=g('proj-client').value||'--',lieu=g('proj-lieu').value||'--';
+  var d=g('proj-date').value;var date=d?new Date(d).toLocaleDateString('fr-FR'):new Date().toLocaleDateString('fr-FR');
+  g('phdr').innerHTML='<h2>CALCULATOR PRO BTP - PATEG</h2><p><strong>Projet :</strong> '+nom+'</p>'+
+    '<div class="pmeta"><span>Client : <strong>'+client+'</strong></span><span>Lieu : <strong>'+lieu+'</strong></span><span>Date : <strong>'+date+'</strong></span></div>';
+  window.print();
+});
+
+// ===== PROJETS =====
+var SKEY='pateg_v3';
+var projetId=null;
+var saveTimer=null;
+function getProjets(){try{return JSON.parse(localStorage.getItem(SKEY)||'{}');}catch(e){return {};}}
+function setProjets(p){try{localStorage.setItem(SKEY,JSON.stringify(p));}catch(e){}}
+function capturerEtat(){
+  return {
+    st:JSON.parse(JSON.stringify(state)),
+    mr:JSON.parse(JSON.stringify(murRows)),
+    mm:murMat, dl:JSON.parse(JSON.stringify(devisLignes)), ni:nextId,
+    fs:JSON.parse(JSON.stringify(ferrState)),
+    dd:JSON.parse(JSON.stringify(devisDetail)),
+    pj:{nom:g('proj-nom').value,client:g('proj-client').value,lieu:g('proj-lieu').value,date:g('proj-date').value}
+  };
+}
+function restaurerEtat(e){
+  if(!e)return;
+  if(e.st){var k;for(k in e.st){if(state[k]!==undefined)state[k]=e.st[k];}}
+  if(e.mr)murRows=e.mr;
+  if(e.ni)nextId=e.ni;
+  murMat=e.mm||'brique';
+  devisLignes=e.dl||[];
+  if(e.fs){var fk;for(fk in e.fs){if(ferrState[fk]!==undefined)ferrState[fk]=e.fs[fk];}}
+  if(e.dd)devisDetail=e.dd;
+  if(e.pj){g('proj-nom').value=e.pj.nom||'';g('proj-client').value=e.pj.client||'';g('proj-lieu').value=e.pj.lieu||'';g('proj-date').value=e.pj.date||'';}
+  renderAll(); setMurMat(murMat); renderDevis(); updateBadge();
+}
+function renderAll(){
+  renderPoteaux();renderPoutres();renderDalles();renderFondations();renderEscaliers();
+  renderMurRows();calcMurs();
+  renderRevetements();renderToitures();renderPeintures();
+  renderMenuiseries();renderPlomberies();renderElectricites();
+}
+function showSaveInd(){
+  var ind=g('save-ind');if(!ind)return;
+  ind.classList.add('show');
+  clearTimeout(showSaveInd._t);
+  showSaveInd._t=setTimeout(function(){ind.classList.remove('show');},2000);
+}
+function save(){
+  if(!projetId)projetId='p'+Date.now();
+  if(saveTimer)clearTimeout(saveTimer);
+  saveTimer=setTimeout(function(){
+    var ps=getProjets(),e=capturerEtat(),nom=e.pj.nom||'Projet sans nom';
+    ps[projetId]={id:projetId,nom:nom,client:e.pj.client||'',
+      date:(function(){var d=new Date();return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2);})(),
+      nb:devisLignes.length,e:e};
+    setProjets(ps); showSaveInd(); renderProjList();
+    var bn=g('proj-bar-name');if(bn)bn.textContent=nom;
+  },800);
+}
+function renderProjList(){
+  var c=g('proj-list');if(!c)return;
+  var ps=getProjets(),keys=[],k;
+  for(k in ps)keys.push(k);
+  keys.sort(function(a,b){return b>a?1:-1;});
+  if(!keys.length){c.innerHTML='<div style="text-align:center;padding:14px;color:var(--grey);font-size:11px;">Aucun projet. Saisissez des donnees.</div>';return;}
+  var html='';
+  for(var i=0;i<keys.length;i++){
+    var id=keys[i],p=ps[id],active=id===projetId;
+    html+='<div class="proj-item'+(active?' active':'')+'" onclick="ouvrirProjet(\''+id+'\')">'+
+      '<span style="font-size:16px;">&#127959;</span>'+
+      '<div class="proj-info"><div class="proj-name">'+(p.nom||'Projet sans nom')+'</div>'+
+      '<div class="proj-meta">'+(p.client?p.client+' - ':'')+p.date+'</div></div>'+
+      '<div class="proj-badge">'+(p.nb||0)+'</div>'+
+      '<button class="btn-del-proj" onclick="delProjet(\''+id+'\',event)">&#128465;</button>'+
+      '</div>';
+  }
+  c.innerHTML=html;
+}
+function ouvrirProjet(id){
+  if(projetId&&projetId!==id)save();
+  var ps=getProjets(),p=ps[id];
+  if(!p||!p.e)return;
+  projetId=id; restaurerEtat(p.e);
+  var bn=g('proj-bar-name');if(bn)bn.textContent=p.nom||'Projet sans nom';
+  renderProjList(); window.scrollTo(0,0);
+}
+function delProjet(id,evt){
+  evt.stopPropagation();
+  var ps=getProjets(),nom=ps[id]?ps[id].nom:'ce projet';
+  if(!confirm('Supprimer "'+nom+'" ?'))return;
+  delete ps[id]; setProjets(ps);
+  if(projetId===id)projetId=null;
+  renderProjList();
+}
+g('btn-new-proj').addEventListener('click',function(){
+  if(projetId)save();
+  projetId='p'+Date.now(); nextId=1; devisLignes=[];
+  state.poteaux=[{shape:'rect',b:'',h:'',l:'',n:'1'}];
+  state.poutres=[{b:'',h:'',l:'',n:'1'}];
+  state.dalles=[{lx:'',ly:'',ep:'',n:'1'}];
+  state.fondations=[{type:'semelle',a:'',b:'',h:'',n:'1'}];
+  state.escaliers=[{larg:'',nm:'',hm:'',gir:'',n:'1'}];
+  state.revetements=[{lx:'',ly:'',ep:'',n:'1'}];
+  state.toitures=[{lx:'',ly:'',pente:'',n:'1'}];
+  state.peintures=[{lx:'',ly:'',couches:'2',n:'1'}];
+  state.menuiseries=[{type:'porte',larg:'',haut:'',n:'1'}];
+  state.plomberies=[{type:'wc',n:'1',prix:''}];
+  state.electricites=[{type:'prise',n:'1',prix:''}];
+  murRows=[{label:'',lon:'',ouv:''},{label:'',lon:'',ouv:''},{label:'',lon:'',ouv:''}];
+  g('proj-nom').value='';g('proj-client').value='';g('proj-lieu').value='';
+  var bn=g('proj-bar-name');if(bn)bn.textContent='Nouveau projet';
+  renderAll();setMurMat('brique');renderDevis();updateBadge();renderProjList();
+});
+document.addEventListener('input',function(e){if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')){syncAllLiveDevis();save();}});
+function chargerDernier(){
+  var ps=getProjets(),keys=[],k;
+  for(k in ps)keys.push(k);
+  keys.sort(function(a,b){return b>a?1:-1;});
+  if(!keys.length){renderAll();setMurMat('brique');renderDevis();renderProjList();return;}
+  projetId=keys[0];
+  var p=ps[projetId];
+  if(p&&p.e){restaurerEtat(p.e);var bn=g('proj-bar-name');if(bn)bn.textContent=p.nom||'Projet sans nom';}
+  renderProjList();
+}
+
+
+chargerDernier();
+initModalDevis();
+</script>
+</body>
+</html>
